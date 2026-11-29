@@ -418,3 +418,9 @@ td.num { text-align: end; }
 .notebook-body { padding: 10px 0 4px; display: flex; flex-direction: column; gap: 8px; }
 .box-meter { display: inline-flex; gap: 3px; } .box-meter i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
 .box-meter i.on { background: var(--good); }
+
+/* ---------- sign in with Google ---------- */
+.btn.google { background: #ffffff; color: #1c1b19; border: 1px solid var(--line-strong, #d9d5ca); gap: 10px; justify-content: center; }
+.btn.google:hover:not(:disabled) { border-color: #1c1b19; }
+.or-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+.or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }

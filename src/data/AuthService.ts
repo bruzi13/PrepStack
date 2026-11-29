@@ -11,6 +11,8 @@ export interface AuthService {
   onChange(listener: AuthListener): () => void;
   signUp(email: string, password: string, name: string): Promise<string | null>;
   signIn(email: string, password: string): Promise<string | null>;
+  /** Sends the browser to Google's sign-in page; it comes back to the site signed in. Returns a message only if it could not start. */
+  signInWithGoogle(): Promise<string | null>;
   requestPasswordReset(email: string): Promise<string | null>;
   changePassword(password: string): Promise<string | null>;
   signOut(): Promise<void>;
@@ -30,10 +32,14 @@ function friendlyAuthError(message: string): string {
 type SupabaseUser = { id: string; email?: string; user_metadata?: Record<string, any> } | null | undefined;
 
 const toSignedInUser = (user: SupabaseUser): SignedInUser | null =>
-  user ? { id: user.id, email: user.email ?? "", name: user.user_metadata?.name || (user.email ?? "").split("@")[0] } : null;
+  user ? {
+    id: user.id, email: user.email ?? "",
+    // Email sign-up stores "name"; Google sign-in stores "full_name" (and "name").
+    name: user.user_metadata?.name || user.user_metadata?.full_name || (user.email ?? "").split("@")[0],
+  } : null;
 
 export class SupabaseAuthService implements AuthService {
-  constructor(private readonly client: SupabaseClient) {}
+  constructor(private readonly client: SupabaseClient) { }
 
   async currentUser(): Promise<SignedInUser | null> {
     const { data } = await this.client.auth.getSession();
@@ -57,6 +63,12 @@ export class SupabaseAuthService implements AuthService {
 
   async signIn(email: string, password: string): Promise<string | null> {
     const { error } = await this.client.auth.signInWithPassword({ email, password });
+    return error ? friendlyAuthError(error.message) : null;
+  }
+
+  async signInWithGoogle(): Promise<string | null> {
+    // On success the browser leaves for Google; Supabase finishes the sign-in when it comes back to this site.
+    const { error } = await this.client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
     return error ? friendlyAuthError(error.message) : null;
   }
 
@@ -107,6 +119,7 @@ export class DemoAuthService implements AuthService {
   }
 
   async signIn(email: string, password: string): Promise<string | null> { return this.signUp(email, password, ""); }
+  async signInWithGoogle(): Promise<string | null> { return this.signUp("demo.google@example.test", "", "משתמש Google"); }
   async requestPasswordReset(): Promise<string | null> { return null; }
   async changePassword(): Promise<string | null> { return null; }
 
