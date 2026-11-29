@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { START_MESSAGE } from "@/domain/MockInterview";
+import { START_MESSAGE, TIME_UP_MESSAGE } from "@/domain/MockInterview";
 import type { ChatMessage } from "@/domain/records";
 import { Markdown } from "@/components/ui";
-
-/** Sent when the interview clock runs out; never shown. */
-const TIME_UP_MESSAGE = "[TIME]";
 
 // The Web Speech API is not in TypeScript's DOM types yet; this is the part we use.
 interface SpeechRecognitionLike {

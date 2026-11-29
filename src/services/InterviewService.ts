@@ -39,6 +39,7 @@ export class InterviewService {
   ): Promise<ChatMessage[]> {
     const reply = await this.ai.chat({
       mode: "interview", type: interview.typeId, config: { ...interview.config }, workspace: workspaceText,
+      clock: { elapsed: interview.elapsedMinutes(), total: interview.durationSeconds / 60 },
       messages: new InterviewTranscript(transcript).forInterviewer(),
     }, onText);
     const updated: ChatMessage[] = [...transcript, { role: "assistant", content: reply }];

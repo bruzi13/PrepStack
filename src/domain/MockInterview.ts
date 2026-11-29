@@ -9,6 +9,9 @@ export const HIRE_SIGNAL_LABEL: Record<string, string> = {
 /** The first message of every transcript: asks the interviewer to open the session. Never shown to the learner. */
 export const START_MESSAGE = "[START]";
 
+/** Sent once when the clock reaches zero: asks the interviewer to close. Never shown to the learner. */
+export const TIME_UP_MESSAGE = "[TIME]";
+
 export class MockInterview {
   static readonly DEFAULT_MINUTES = 30;
 
@@ -41,6 +44,17 @@ export class MockInterview {
   get languageLabel(): string { return this.config.lang === "en" ? "English" : "עברית"; }
   get startedOn(): string { return this.createdAt.slice(0, 10); }
 
+  /** Minutes since the interview started, measured from when it was created (survives a page reload). */
+  elapsedMinutes(now = Date.now()): number {
+    const started = Date.parse(this.createdAt);
+    return Number.isFinite(started) ? Math.max(0, (now - started) / 60_000) : 0;
+  }
+
+  /** Seconds left on the interview clock, never below zero. */
+  secondsLeft(now = Date.now()): number {
+    return Math.max(0, Math.round(this.durationSeconds - this.elapsedMinutes(now) * 60));
+  }
+
   finished(scorecard: Scorecard): MockInterview {
     return new MockInterview(this.id, this.userId, this.typeId, this.config, this.transcript, this.workspace, scorecard, scorecard.score, "done", this.createdAt);
   }
@@ -52,16 +66,34 @@ export class InterviewTranscript {
 
   /** Learner answers so far, not counting the opening request or AI-assistant use. */
   get answerCount(): number {
-    return this.messages.filter((message) => message.role === "user" && !message.tool && message.content !== START_MESSAGE).length;
+    return this.messages.filter((message) => message.role === "user" && !message.tool && message.content !== START_MESSAGE && message.content !== TIME_UP_MESSAGE).length;
   }
 
   /** Messages the learner sees (the opening request is hidden). */
   get visibleMessages(): ChatMessage[] {
-    return this.messages.filter((message) => message.content !== START_MESSAGE);
+    return this.messages.filter((message) => message.content !== START_MESSAGE && message.content !== TIME_UP_MESSAGE);
   }
 
-  /** The interviewer sees the candidate's AI-assistant use folded into the candidate's next message. */
-  forInterviewer(): { role: "user" | "assistant"; content: string }[] {
+  /**
+   * What the interviewer model receives. The candidate's AI-assistant use is folded into their next message.
+   * A long interview keeps the opening (the problem as posed) and the most recent turns, so it never exceeds
+   * what the server accepts (60 messages) and the interviewer keeps the current thread of the discussion.
+   */
+  forInterviewer(maxMessages = InterviewTranscript.MAX_INTERVIEWER_MESSAGES): { role: "user" | "assistant"; content: string }[] {
+    const turns = this.foldToolUse();
+    if (turns.length <= maxMessages) return turns;
+    const opening = turns.slice(0, 2);
+    let recent = turns.slice(-(maxMessages - 2));
+    if (recent[0]?.role !== "user") recent = recent.slice(1);
+    recent[0] = { ...recent[0], content: `${InterviewTranscript.TRIMMED_NOTE}\n\n${recent[0].content}` };
+    return [...opening, ...recent];
+  }
+
+  /** Under the server's limit of 60, with room to spare. */
+  static readonly MAX_INTERVIEWER_MESSAGES = 50;
+  static readonly TRIMMED_NOTE = "[Earlier turns of this interview were omitted for length; the candidate's design so far is in the workspace.]";
+
+  private foldToolUse(): { role: "user" | "assistant"; content: string }[] {
     const turns: { role: "user" | "assistant"; content: string }[] = [];
     let pendingToolUse = "";
     for (const message of this.messages) {

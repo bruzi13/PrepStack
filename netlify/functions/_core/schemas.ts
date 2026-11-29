@@ -40,6 +40,8 @@ export const ChatRequest = z.object({
   config: z.record(z.unknown()).optional(),
   topic: z.object({ title: trimmedText(200) }).optional(),
   workspace: trimmedText(12_000).optional(),
+  /** Interview clock: minutes elapsed of the planned total, so the interviewer can pace the session. */
+  clock: z.object({ elapsed: z.number().min(0).max(600), total: z.number().min(1).max(600) }).optional(),
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: trimmedText(12_000) })).min(1).max(60),
 });
 

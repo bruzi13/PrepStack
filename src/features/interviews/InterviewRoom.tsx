@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useServices } from "@/app/AppContext";
 import { ArchitectureDiagram } from "@/domain/ArchitectureDiagram";
-import { InterviewTranscript, START_MESSAGE, type MockInterview } from "@/domain/MockInterview";
+import { InterviewTranscript, START_MESSAGE, TIME_UP_MESSAGE, type MockInterview } from "@/domain/MockInterview";
 import type { ArchitectureCanvas, ChatMessage, InterviewWorkspace } from "@/domain/records";
 import type { CodeLanguage } from "@/services/CodeRunner";
 import { ArchCanvas } from "@/components/ArchCanvas";
@@ -34,6 +34,7 @@ export default function InterviewRoom() {
   const [visiblePane, setVisiblePane] = useState<"chat" | "workspace">("chat");
   const canvas = useRef<ArchitectureCanvas>(ArchitectureDiagram.empty());
   const openingRequested = useRef(false);
+  const timeUpSent = useRef(false);
 
   const type = interview?.type ?? null;
 
@@ -63,7 +64,9 @@ export default function InterviewRoom() {
         canvas.current = loaded.workspace.canvas ?? ArchitectureDiagram.empty();
       }
       if (!loaded.isLive) return;
-      setSecondsLeft(loaded.durationSeconds);
+      // The clock runs from when the interview started, so a reload does not give the time back.
+      setSecondsLeft(loaded.secondsLeft());
+      timeUpSent.current = loaded.transcript.some((message) => message.content === TIME_UP_MESSAGE);
       // A new interview: ask the interviewer to open (once, even under React's double effects in development).
       if (!loaded.transcript.length && !openingRequested.current) {
         openingRequested.current = true;
@@ -79,9 +82,20 @@ export default function InterviewRoom() {
   const clockRunning = secondsLeft != null && !!interview?.isLive;
   useEffect(() => {
     if (!clockRunning) return;
-    const timer = setInterval(() => setSecondsLeft((seconds) => (seconds == null ? seconds : Math.max(0, seconds - 1))), 1000);
+    const timer = setInterval(() => setSecondsLeft(interview!.secondsLeft()), 1000);
     return () => clearInterval(timer);
+    // The interview object does not change while the clock runs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clockRunning]);
+
+  // Time is up: ask the interviewer to close, once, as soon as it is not mid-reply.
+  useEffect(() => {
+    if (secondsLeft !== 0 || !interview?.isLive || busy || timeUpSent.current || transcript.length < 2) return;
+    timeUpSent.current = true;
+    sendAnswer(TIME_UP_MESSAGE);
+    // sendAnswer reads the latest transcript; re-run only when the clock, the reply state or the transcript changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft, busy, transcript.length]);
 
   function sendAnswer(text: string) {
     if (!interview) return;

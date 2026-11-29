@@ -36,6 +36,8 @@ export interface ChatRequest {
   config?: Record<string, unknown>;
   topic?: { title: string };
   workspace?: string;
+  /** Interview clock in minutes: how much of the planned time has passed. */
+  clock?: { elapsed: number; total: number };
 }
 
 export interface AiEngine {
