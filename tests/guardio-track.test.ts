@@ -57,7 +57,13 @@ describe("Guardio track content", () => {
         if (["lesson", "exercise", "exam"].includes(item.kind)) expect(GUARDIO_LESSON_KEYS).toContain(item.ref);
       }
     }
-    expect(GUARDIO_TRACK.sprint.days.map((day) => day.date)).toEqual(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]);
+    expect(GUARDIO_TRACK.sprint.days.map((day) => day.date)).toEqual(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"]);
+  });
+
+  it("schedules every priority-1 lesson somewhere in the sprint", () => {
+    const scheduled = new Set(GUARDIO_TRACK.sprint.days.flatMap((day) => day.items.map((item) => item.ref)));
+    const critical = [...metaByKey.values()].filter((meta) => meta.priority === 1).map((meta) => meta.key);
+    expect(critical.filter((key) => !scheduled.has(key))).toEqual([]);
   });
 
   it("registers every lesson in the topic catalog migration (prep_topics.topic_key references the catalog)", async () => {

@@ -63,7 +63,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
   ],
   sprint: {
     title: "Guardio Interview Sprint",
-    note: "ארבעה ימים, בערך שעתיים של לימוד עומק ועוד 60–90 דקות תרגול ביום. הפסקה של 10–15 דקות אחרי כל בלוק. אם הראיון יידחה, ממשיכים למסלול המלא: מודול 4 ו-Circuit Breakers.",
+    note: "שישה ימים עד הראיון ביום ראשון 6.12: בערך שעתיים של לימוד עומק ועוד 60–90 דקות תרגול ביום, והפסקה של 10–15 דקות אחרי כל בלוק. היום האחרון קל בכוונה: חזרה ודף סיכום, בלי חומר חדש.",
     days: [
       {
         date: "2026-11-30", title: "יום 1 · Rate Limiting", goal: "בסוף היום: לבחור אלגוריתם ולהצדיק אותו, להסביר למה INCR ואחריו EXPIRE זה באג, ולתכנן limiter מבוזר עם מדיניות כשל.",
@@ -100,16 +100,37 @@ export const GUARDIO_TRACK: AuthoredTrack = {
           { kind: "lesson", label: "שיטת העבודה בראיון System Design", minutes: 35, ref: "sd-method" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "interview", label: "סימולציה: Distributed Rate Limiter", minutes: 45, ref: "guardio_rate_limiter" },
-          { kind: "exercise", label: "תרגיל: Event Pipeline (אם נשאר כוח, אחרת מחר בבוקר)", minutes: 35, ref: "rel-design" },
         ],
       },
       {
-        date: "2026-12-03", title: "יום 4 · Final Review", goal: "בסוף היום: לדעת מה הנושאים החלשים, לעבור את המבחן המסכם, ולהגיע לראיון עם דף אחד בראש.",
+        date: "2026-12-03", title: "יום 4 · Reliability לעומק והגנה על תכנון", goal: "בסוף היום: לבודד כשלים עם timeouts, bulkheads ו-circuit breakers, לתכנן pipeline שלא מאבד ולא מכפיל, ולהגן על תכנון מול מראיין שמקשה.",
         items: [
-          { kind: "review", label: "מחברת הטעויות: כל מה שפתוח", minutes: 30 },
+          { kind: "review", label: "תרגול יומי ומחברת טעויות", minutes: 15 },
+          { kind: "lesson", label: "Circuit Breakers, Bulkheads ו-Partial Failures", minutes: 40, ref: "rel-resilience" },
           { kind: "lesson", label: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך", minutes: 30, ref: "sd-defend" },
           { kind: "break", label: "הפסקה", minutes: 15 },
-          { kind: "exam", label: "מבחן מסכם", minutes: 70, ref: "final-exam" },
+          { kind: "exercise", label: "תרגיל: Event Pipeline אמין", minutes: 35, ref: "rel-design" },
+          { kind: "break", label: "הפסקה", minutes: 15 },
+          { kind: "interview", label: "סימולציה: Real-time Event Processing Pipeline", minutes: 45, ref: "guardio_event_pipeline" },
+        ],
+      },
+      {
+        date: "2026-12-04", title: "יום 5 · Databases והמבחן המסכם", goal: "בסוף היום: לבחור Storage לפי access pattern, להסביר lost update ו-hot partitions, ולעבור את המבחן המסכם.",
+        items: [
+          { kind: "review", label: "תרגול יומי ומחברת טעויות", minutes: 15 },
+          { kind: "lesson", label: "SQL מול NoSQL, Indexes, N+1 ו-Connection Pooling", minutes: 35, ref: "db-modeling" },
+          { kind: "lesson", label: "Transactions, Isolation Levels ו-Locking", minutes: 35, ref: "db-transactions" },
+          { kind: "break", label: "הפסקה", minutes: 15 },
+          { kind: "lesson", label: "Replication, Read Replicas, Sharding ו-Hot Partitions", minutes: 35, ref: "db-scale" },
+          { kind: "break", label: "הפסקה", minutes: 15 },
+          { kind: "exam", label: "מבחן מסכם (בלי לחזור לשיעורים באמצע)", minutes: 70, ref: "final-exam" },
+        ],
+      },
+      {
+        date: "2026-12-05", title: "יום 6 · חזרה קלה לפני הראיון", goal: "בלי חומר חדש. לסגור את הנקודות החלשות מהמבחן, לקרוא את דף הסיכום, ולסיים מוקדם ולנוח.",
+        items: [
+          { kind: "review", label: "מחברת הטעויות: כל מה שפתוח", minutes: 30 },
+          { kind: "review", label: "חזרה על 2–3 הנושאים שקיבלו הכי פחות במבחן (לפי המשוב)", minutes: 30 },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "cheatsheet", label: "Cheat Sheet: קריאה ופעם שנייה בקול", minutes: 20 },
           { kind: "interview", label: "סימולציה קצרה: High Scale Security API", minutes: 25, ref: "guardio_security_api" },
