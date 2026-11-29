@@ -61,11 +61,13 @@ export function createAppServices(isDemo: boolean): AppServices {
     const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: `prepstack-auth-${projectRef}` },
     });
-    database = new SupabaseDatabase(client);
     auth = new SupabaseAuthService(client);
+    errorReporter = new ServerErrorReporter(auth);
+    const reporter = errorReporter;
+    // The learner sees a calm Hebrew message; the raw database error goes to the maintainer board.
+    database = new SupabaseDatabase(client, (detail) => void reporter.report("error", new Error(detail)));
     ai = new ServerAiEngine(auth, database);
     maintainerBoard = new ServerMaintainerBoardApi(auth);
-    errorReporter = new ServerErrorReporter(auth);
   }
 
   const topics = new TopicRepository(database);

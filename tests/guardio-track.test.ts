@@ -60,6 +60,14 @@ describe("Guardio track content", () => {
     expect(GUARDIO_TRACK.sprint.days.map((day) => day.date)).toEqual(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]);
   });
 
+  it("registers every lesson in the topic catalog migration (prep_topics.topic_key references the catalog)", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const sql = readdirSync("supabase/migrations").filter((file) => file.includes("authored_catalog"))
+      .map((file) => readFileSync(`supabase/migrations/${file}`, "utf8")).join("\n");
+    const missing = GUARDIO_LESSON_KEYS.filter((key) => !sql.includes(`'${authoredKey("guardio", key)}'`));
+    expect(missing, "run: npx tsx scripts/authored-catalog-sql.ts > supabase/migrations/<date>_authored_catalog.sql").toEqual([]);
+  });
+
   it("finds the Guardio simulations by id, so the interviewer and the debrief get the right flow and rubric", () => {
     for (const type of GUARDIO_INTERVIEW_TYPES) expect(interviewById(type.id)).toBe(type);
     expect(GUARDIO_TRACK.interviews).toEqual(GUARDIO_INTERVIEW_TYPES.map((type) => type.id));
