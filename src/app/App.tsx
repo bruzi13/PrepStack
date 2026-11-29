@@ -20,11 +20,12 @@ const AdminPage = lazy(() => import("@/features/admin/AdminPage"));
 const PracticePage = lazy(() => import("@/features/practice/PracticePage"));
 const GuardioPage = lazy(() => import("@/features/guardio/GuardioPage"));
 
-interface NavDestination { path: string; label: string; icon: IconName }
+/** feature: shown only to learners the maintainer opened it for (prep_profiles.features). */
+interface NavDestination { path: string; label: string; icon: IconName; feature?: string }
 
 const DESTINATIONS: NavDestination[] = [
   { path: "/", label: "היום", icon: "dashboard" },
-  { path: "/guardio", label: "Guardio", icon: "target" },
+  { path: "/guardio", label: "Guardio", icon: "target", feature: "guardio" },
   { path: "/plan", label: "תוכנית", icon: "map" },
   { path: "/practice", label: "תרגול", icon: "check" },
   { path: "/interviews", label: "ראיונות", icon: "mic" },
@@ -32,9 +33,8 @@ const DESTINATIONS: NavDestination[] = [
   { path: "/insights", label: "תובנות", icon: "flask" },
   { path: "/settings", label: "הגדרות", icon: "gear" },
 ];
-/** On phones the first three sit in the bottom bar; the rest open from "More". */
-const TAB_BAR_DESTINATIONS = DESTINATIONS.slice(0, 3);
-const MORE_DESTINATIONS = DESTINATIONS.slice(3);
+/** The destinations this learner sees. Demo mode shows everything. */
+const destinationsFor = (canUse: (feature: string) => boolean) => DESTINATIONS.filter((destination) => !destination.feature || canUse(destination.feature));
 
 /** Maintainers see the board link (null while checking). The server checks again on every board request. */
 function useIsMaintainer(userId?: string): boolean | null {
@@ -69,13 +69,15 @@ function UserBadge({ name, initial }: { name: string; initial: string }) {
 }
 
 /** Phone navigation: a bottom bar for the three main places, and "More" opening a modal drawer with the rest. */
-function PhoneNavigation({ name, initial, isMaintainer }: { name: string; initial: string; isMaintainer: boolean }) {
+function PhoneNavigation({ name, initial, isMaintainer, destinations }: { name: string; initial: string; isMaintainer: boolean; destinations: NavDestination[] }) {
+  // On phones the first three sit in the bottom bar; the rest open from "More".
+  const tabBarDestinations = destinations.slice(0, 3), moreDestinations = destinations.slice(3);
   const drawer = useRef<HTMLDialogElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   useEffect(() => { drawer.current?.close(); }, [location.pathname, location.search]);
 
-  const moreIsActive = MORE_DESTINATIONS.some(({ path }) => location.pathname.startsWith(path)) || location.pathname.startsWith("/admin");
+  const moreIsActive = moreDestinations.some(({ path }) => location.pathname.startsWith(path)) || location.pathname.startsWith("/admin");
   const openDrawer = () => { drawer.current?.showModal(); moreButton.current?.setAttribute("aria-expanded", "true"); };
   const onDrawerClosed = () => {
     moreButton.current?.setAttribute("aria-expanded", "false");
@@ -86,7 +88,7 @@ function PhoneNavigation({ name, initial, isMaintainer }: { name: string; initia
   return (
     <>
       <nav className="tabbar" aria-label="ניווט ראשי">
-        {TAB_BAR_DESTINATIONS.map(({ path, label, icon }) => <NavLink key={path} to={path} end={path === "/"}><Icon name={icon} size={22} />{label}</NavLink>)}
+        {tabBarDestinations.map(({ path, label, icon }) => <NavLink key={path} to={path} end={path === "/"}><Icon name={icon} size={22} />{label}</NavLink>)}
         <button ref={moreButton} type="button" className={moreIsActive ? "active" : ""} aria-haspopup="dialog" aria-expanded="false" aria-controls="more-nav" onClick={openDrawer}>
           <Icon name="menu" size={22} />עוד
         </button>
@@ -99,7 +101,7 @@ function PhoneNavigation({ name, initial, isMaintainer }: { name: string; initia
             <button type="button" className="btn ghost" autoFocus onClick={() => drawer.current?.close()} aria-label="סגירה"><Icon name="close" size={20} /></button>
           </div>
           <nav aria-label="עוד">
-            {MORE_DESTINATIONS.map(({ path, label, icon }) => <NavLink key={path} to={path}><Icon name={icon} />{label}</NavLink>)}
+            {moreDestinations.map(({ path, label, icon }) => <NavLink key={path} to={path}><Icon name={icon} />{label}</NavLink>)}
             {isMaintainer && <NavLink to="/admin"><Icon name="chart" />תחזוקה</NavLink>}
           </nav>
           <UserBadge name={name} initial={initial} />
@@ -129,6 +131,8 @@ export default function App() {
   if (!onboarded) return <Navigate to="/onboarding" replace />;
 
   const name = profile.displayName, initial = profile.initial;
+  const canUse = (feature: string) => isDemo || profile.hasFeature(feature);
+  const destinations = destinationsFor(canUse);
   const inInterviewRoom = location.pathname.startsWith("/interview/");
   return (
     <div className={`shell${inInterviewRoom ? " shell--focus" : ""}`}>
@@ -136,7 +140,7 @@ export default function App() {
       <aside className="side">
         <div className="brand"><span className="brand-mark" aria-hidden />PrepStack</div>
         <nav aria-label="ניווט ראשי" className="side-nav">
-          {DESTINATIONS.map(({ path, label, icon }) => <NavLink key={path} to={path} end={path === "/"}><Icon name={icon} />{label}</NavLink>)}
+          {destinations.map(({ path, label, icon }) => <NavLink key={path} to={path} end={path === "/"}><Icon name={icon} />{label}</NavLink>)}
           {isMaintainer && <NavLink to="/admin" className="nav-admin"><Icon name="chart" />תחזוקה</NavLink>}
         </nav>
         {isDemo && <div className="demo-tag"><b>מצב הדגמה</b>התוכן לדוגמה והנתונים נשמרים בדפדפן בלבד</div>}
@@ -150,7 +154,7 @@ export default function App() {
             <Route path="/ai" element={<Navigate to="/plan?track=ai" replace />} />
             <Route path="/lesson/:topicId" element={<LessonPage />} />
             <Route path="/practice" element={<PracticePage />} />
-            <Route path="/guardio" element={<GuardioPage />} />
+            <Route path="/guardio" element={canUse("guardio") ? <GuardioPage /> : <Navigate to="/" replace />} />
             <Route path="/interviews" element={<Interviews />} />
             <Route path="/interview/:interviewId" element={<InterviewRoom />} />
             <Route path="/jd" element={<JobMatch />} />
@@ -161,7 +165,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
-      <PhoneNavigation name={name} initial={initial} isMaintainer={isMaintainer} />
+      <PhoneNavigation name={name} initial={initial} isMaintainer={isMaintainer} destinations={destinations} />
     </div>
   );
 }

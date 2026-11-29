@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 import { inRollout, levelBand, pickTest, PROMPT_VERSION, TESTS_INITIAL, type LevelBand } from "../../../shared/lessonKeys";
 import { authoredLesson } from "../../../shared/tracks/authored";
+import { parseAuthoredKey } from "../../../shared/tracks/types";
 import { UserError } from "../_core/errors";
 import { log } from "../_core/context";
 import type { Clock, Json, LessonGenerator, LessonRow, LessonStore, Template, TemplateKey, TopicRow } from "./ports";
@@ -36,6 +37,9 @@ export class LessonService {
     // Stored with format "authored" so the format statistics only learn from formats the selector can pick.
     const authored = authoredLesson(topic.topic_key);
     if (authored) {
+      // Authored tracks are private: only learners the maintainer granted the track to get its lessons.
+      const trackId = parseAuthoredKey(topic.topic_key!)!.trackId;
+      if (!learner.features?.includes(trackId)) throw new UserError("המסלול הזה לא פתוח לחשבון שלך.", 403);
       const lesson = await this.store.insertLesson({ ...lessonFields, format: AUTHORED_FORMAT, choice: null, content: authored });
       log("info", "lesson.start", { source: "authored", topic_key: topic.topic_key });
       return { lesson, source: "authored" };

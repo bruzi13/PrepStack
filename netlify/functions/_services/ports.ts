@@ -5,7 +5,8 @@ import type { LevelBand } from "../../../shared/lessonKeys";
 export type Json = Record<string, any>;
 
 export interface TopicRow { id: string; user_id: string; title: string; description: string; module: string; kind: string; topic_key: string | null; mastery: number; reviews: number }
-export interface Learner { display_name: string; answers: Json }
+/** features: private tracks this learner may use (prep_profiles.features, set by the maintainer). */
+export interface Learner { display_name: string; answers: Json; features?: string[] }
 export interface CatalogTopic { topic_key: string; title: string; description: string; kind: string }
 export interface TemplateKey { topic_key: string; format: string; level_band: LevelBand; lang: string; variant: "full" | "review"; prompt_version: number }
 export interface Template extends TemplateKey { id: string; status: "generating" | "ready" | "stale" | "retired" | "failed"; content: Json | null; lease_until: string | null; version: number }

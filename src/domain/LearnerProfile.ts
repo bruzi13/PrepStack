@@ -16,14 +16,18 @@ export class LearnerProfile {
     /** How they sign in, e.g. ["email", "google"]. */
     readonly authProviders: string[],
     readonly onboardedAt: string | null,
+    /** Private tracks and features opened for this learner by the maintainer. */
+    readonly features: string[],
   ) {}
 
   static fromRecord(record: ProfileRecord): LearnerProfile {
     return new LearnerProfile(
       record.id, record.display_name ?? "", record.role_key, record.answers ?? {},
-      record.email ?? "", record.avatar_url ?? null, record.auth_providers ?? [], record.onboarded_at ?? null,
+      record.email ?? "", record.avatar_url ?? null, record.auth_providers ?? [], record.onboarded_at ?? null, record.features ?? [],
     );
   }
+
+  hasFeature(feature: string): boolean { return this.features.includes(feature); }
 
   get signsInWithGoogle(): boolean { return this.authProviders.includes("google"); }
 

@@ -118,21 +118,33 @@ describe("TrackService.join", () => {
 });
 
 describe("LessonService with an authored topic", () => {
-  it("serves the written lesson without calling the AI", async () => {
+  function serviceFor(allowed: boolean) {
     const inserted: Record<string, unknown>[] = [];
     const store = {
       topic: async () => ({ id: "t1", user_id: "u1", title: "x", description: "", module: "m", kind: "concept", topic_key: authoredKey("guardio", "rl-why"), mastery: 0, reviews: 0 }),
-      learner: async () => ({ display_name: "", answers: {} }),
+      learner: async () => ({ display_name: "", answers: {}, features: allowed ? ["guardio"] : [] }),
       lastWeakPoints: async () => [],
       insertLesson: async (row: Record<string, unknown>) => { inserted.push(row); return { ...row, id: "l1" }; },
     } as unknown as LessonStore;
     const generator = { personal: vi.fn(), body: vi.fn(), test: vi.fn(), note: vi.fn(), about: vi.fn() } as unknown as LessonGenerator;
-    const result = await new LessonService(store, generator, { now: () => 0, sleep: async () => {} }).start("u1", { topicId: "t1", format: "deep_reference", manual: false });
+    return { inserted, generator, service: new LessonService(store, generator, { now: () => 0, sleep: async () => {} }) };
+  }
+  const args = { topicId: "t1", format: "deep_reference", manual: false };
+
+  it("serves the written lesson without calling the AI", async () => {
+    const { inserted, generator, service } = serviceFor(true);
+    const result = await service.start("u1", args);
 
     expect(result.source).toBe("authored");
     expect(inserted[0].format).toBe("authored");
     expect((inserted[0].content as { title: string }).title).toBe(lessons["rl-why"].title);
     expect(generator.personal).not.toHaveBeenCalled();
     expect(generator.body).not.toHaveBeenCalled();
+  });
+
+  it("refuses learners the track was not opened for", async () => {
+    const { inserted, service } = serviceFor(false);
+    await expect(service.start("u1", args)).rejects.toThrow("לא פתוח");
+    expect(inserted).toHaveLength(0);
   });
 });

@@ -20,8 +20,8 @@ export class SupabaseLessonStore implements LessonStore, GradingStore {
     return must(await this.db.from("prep_topics").select("id,user_id,title,description,module,kind,topic_key,mastery,reviews").eq("id", topicId).eq("user_id", userId).maybeSingle(), "topic");
   }
   async learner(userId: string) {
-    const profile = must(await this.db.from("prep_profiles").select("display_name,answers").eq("id", userId).maybeSingle(), "profile") as Json | null;
-    return { display_name: profile?.display_name ?? "", answers: profile?.answers ?? {} };
+    const profile = must(await this.db.from("prep_profiles").select("display_name,answers,features").eq("id", userId).maybeSingle(), "profile") as Json | null;
+    return { display_name: profile?.display_name ?? "", answers: profile?.answers ?? {}, features: (profile?.features as string[] | undefined) ?? [] };
   }
   async catalog(topicKey: string) {
     return must(await this.db.from("prep_topic_catalog").select("topic_key,title,description,kind").eq("topic_key", topicKey).maybeSingle(), "catalog");

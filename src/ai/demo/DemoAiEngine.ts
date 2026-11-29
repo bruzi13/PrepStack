@@ -30,8 +30,9 @@ export class DemoAiEngine implements AiEngine {
     lesson: async (args) => {
       const [topic] = await this.database.select<TopicRecord>("prep_topics", { where: { id: args.topicId } });
       if (!topic) throw new Error("הנושא לא נמצא.");
-      if (isAuthoredKey(topic.topic_key)) {
-        // Same as the server: authored lessons are served as written. Loaded on demand to keep the demo bundle small.
+      // Same as the server: authored lessons are served as written. The MODE check is replaced at build time, so the
+      // production bundle never contains the lesson text (private tracks are served only by the server).
+      if (import.meta.env.MODE === "demo" && isAuthoredKey(topic.topic_key)) {
         const { authoredLesson } = await import("@shared/tracks/authored");
         const content = authoredLesson(topic.topic_key);
         if (content) {

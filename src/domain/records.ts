@@ -28,6 +28,8 @@ export interface ProfileRecord {
   role_title?: string | null; current_level?: string | null; target_level?: string | null; stack?: string | null;
   interview_date?: string | null; weekly_hours?: number | null; interview_lang?: string | null;
   locale?: string; timezone?: string | null; onboarded_at?: string | null;
+  /** Private tracks and features the maintainer opened for this learner, e.g. ["guardio"]. Read-only for the browser. */
+  features?: string[];
 }
 
 export interface PlanDetails {
