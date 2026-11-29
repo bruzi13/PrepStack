@@ -11,11 +11,21 @@ export class LearnerProfile {
     readonly displayName: string,
     readonly roleKey: string | null,
     readonly answers: OnboardingAnswers,
+    readonly email: string,
+    readonly avatarUrl: string | null,
+    /** How they sign in, e.g. ["email", "google"]. */
+    readonly authProviders: string[],
+    readonly onboardedAt: string | null,
   ) {}
 
   static fromRecord(record: ProfileRecord): LearnerProfile {
-    return new LearnerProfile(record.id, record.display_name ?? "", record.role_key, record.answers ?? {});
+    return new LearnerProfile(
+      record.id, record.display_name ?? "", record.role_key, record.answers ?? {},
+      record.email ?? "", record.avatar_url ?? null, record.auth_providers ?? [], record.onboarded_at ?? null,
+    );
   }
+
+  get signsInWithGoogle(): boolean { return this.authProviders.includes("google"); }
 
   get isOnboarded(): boolean { return !!this.answers.onboarded; }
   get roleTitle(): string { return this.answers.role_title ?? ""; }

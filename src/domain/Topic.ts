@@ -1,5 +1,6 @@
 // A topic in a learner's plan, with its spaced-repetition progress.
 import { KIND_LABEL, TEST_FOR_KIND, TEST_LABEL, type TestType, type TopicKind } from "@shared/catalog";
+import { isAuthoredKey } from "@shared/tracks/types";
 import { Calendar } from "./Calendar";
 import { MasteryLevel } from "./MasteryLevel";
 import type { TopicRecord, TopicStatus, Track } from "./records";
@@ -52,7 +53,12 @@ export class Topic {
   get masteryLevel(): MasteryLevel { return MasteryLevel.of(this.mastery, this.reviewCount); }
   /** Priority 1 counts three times as much as priority 3 towards interview readiness. */
   get importanceWeight(): number { return 4 - this.priority; }
-  get planPath(): string { return this.track === "ai" ? "/plan?track=ai" : "/plan"; }
+  get planPath(): string {
+    if (this.track === "guardio") return "/guardio";
+    return this.track === "ai" ? "/plan?track=ai" : "/plan";
+  }
+  /** A lesson written in advance (shared/tracks), served without AI generation. */
+  get isAuthored(): boolean { return isAuthoredKey(this.catalogKey); }
 
   isDueForReview(today = Calendar.today()): boolean {
     return this.isStudied && !!this.nextReviewDate && this.nextReviewDate <= today;

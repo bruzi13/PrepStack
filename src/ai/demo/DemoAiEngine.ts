@@ -3,6 +3,7 @@
 import type { Database } from "@/data/Database";
 import type { GradingReview, InterviewRecord, LessonRecord, ProfileRecord, TopicRecord } from "@/domain/records";
 import type { AiEngine, ChatRequest, JobArgs, JobKind, JobResult } from "../AiEngine";
+import { isAuthoredKey } from "@shared/tracks/types";
 import {
   sampleChatReply, sampleCustomTopics, sampleJobAnalysis, sampleLesson, samplePlacementQuiz, samplePlan, sampleReview, sampleScorecard,
 } from "./sampleContent";
@@ -29,6 +30,17 @@ export class DemoAiEngine implements AiEngine {
     lesson: async (args) => {
       const [topic] = await this.database.select<TopicRecord>("prep_topics", { where: { id: args.topicId } });
       if (!topic) throw new Error("הנושא לא נמצא.");
+      if (isAuthoredKey(topic.topic_key)) {
+        // Same as the server: authored lessons are served as written. Loaded on demand to keep the demo bundle small.
+        const { authoredLesson } = await import("@shared/tracks/authored");
+        const content = authoredLesson(topic.topic_key);
+        if (content) {
+          const [authored] = await this.database.insert<LessonRecord>("prep_lessons", {
+            user_id: this.userId(), topic_id: topic.id, topic_kind: topic.kind, format: "authored", choice: null, status: "ready", content,
+          });
+          return { lesson: authored, source: "authored" };
+        }
+      }
       const [lesson] = await this.database.insert<LessonRecord>("prep_lessons", {
         user_id: this.userId(), topic_id: topic.id, topic_kind: topic.kind, format: args.format, choice: args.choice,
         status: "ready", content: sampleLesson(topic.title, topic.kind, args.format),

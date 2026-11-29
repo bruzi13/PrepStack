@@ -42,7 +42,7 @@ export default function Settings() {
 
   return (
     <div className="page">
-      <div className="page-head"><h1>הגדרות</h1><p className="muted" dir="ltr">{user.email}</p></div>
+      <div className="page-head"><h1>הגדרות</h1><p className="muted"><span dir="ltr">{user.email}</span>{profile.signsInWithGoogle && " · מחובר/ת גם עם Google"}</p></div>
       {notice && <div className="notice">{notice}</div>}
       <fieldset className="card theme-pick">
         <legend><h3>מראה</h3></legend>

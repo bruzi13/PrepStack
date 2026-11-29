@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLearner, useServices } from "@/app/AppContext";
 import { useAsyncData } from "@/app/useAsyncData";
-import type { Track } from "@/domain/records";
+import type { GeneratedTrack, Track } from "@/domain/records";
 import type { StudyPlan } from "@/domain/StudyPlan";
 import type { Topic } from "@/domain/Topic";
 import type { TopicList } from "@/domain/TopicList";
@@ -10,7 +10,7 @@ import { ErrorMessage, Loading, ProgressBar } from "@/components/ui";
 
 type PlanAction = "" | "build" | "refresh" | "request";
 
-export default function PlanPage({ track }: { track: Track }) {
+export default function PlanPage({ track }: { track: GeneratedTrack }) {
   const { user } = useLearner();
   const { plans } = useServices();
   const { data: loaded, error: loadError, reload } = useAsyncData(() => plans.loadActivePlan(user.id, track), [plans, user.id, track]);

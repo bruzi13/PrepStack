@@ -3,7 +3,7 @@
 // The browser sends ids and choices only; the server loads everything else itself.
 import type { FormatId } from "@shared/catalog";
 import type {
-  CustomTopicsDraft, JobAnalysis, LessonRecord, OnboardingAnswers, PlacementQuiz, PlanDraft, Scorecard, TestOutcome, Track,
+  CustomTopicsDraft, JobAnalysis, LessonRecord, OnboardingAnswers, PlacementQuiz, PlanDraft, Scorecard, TestOutcome, GeneratedTrack,
 } from "@/domain/records";
 
 export type TestKind = "quiz" | "code" | "architecture" | "practical";
@@ -17,7 +17,7 @@ export interface FormatChoiceRecord {
 
 export interface JobContracts {
   diagnostic: { args: { answers: OnboardingAnswers }; result: PlacementQuiz };
-  plan: { args: { track: Track; existing_titles?: string[] }; result: PlanDraft };
+  plan: { args: { track: GeneratedTrack; existing_titles?: string[] }; result: PlanDraft };
   lesson: { args: { topicId: string; format: FormatId; manual: boolean; choice: FormatChoiceRecord }; result: { lesson: LessonRecord; source: string } };
   complete: { args: { lessonId: string; kind: TestKind; submission: Record<string, unknown>; minutes: number }; result: TestOutcome };
   debrief: { args: { interviewId: string }; result: Scorecard };

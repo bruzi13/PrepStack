@@ -97,6 +97,7 @@ export default function LessonPage() {
   }
   if (stage === "loading" || !topic) return <Loading label="טוען…" />;
   if (stage === "preparing" || !lesson) {
+    if (topic.isAuthored) return <Loading label={`פותחים את השיעור: ${topic.title}`} />;
     return <div className="page lesson"><TimedProgressSteps title={`מכינים את השיעור: ${topic.title}`} steps={PREPARATION_STEPS} /></div>;
   }
 
@@ -111,7 +112,7 @@ export default function LessonPage() {
       <LessonStageIndicator stage={STAGE_INDEX[stage]} />
 
       {stage === "learning" && <>
-        <FormatSwitcher current={lesson} onSwitch={switchFormat} />
+        {!lesson.isAuthored && <FormatSwitcher current={lesson} onSwitch={switchFormat} />}
         {lesson.personalNote?.note && <aside className="card personal-note" aria-label="הערה אישית"><b>במיוחד בשבילך</b><p>{lesson.personalNote.note}</p></aside>}
         <p className="intro">{content.intro}</p>
         {content.blocks.map((block, index) => <LessonBlockView key={index} block={block} />)}

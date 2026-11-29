@@ -146,7 +146,7 @@ function ModuleLevelsCard({ report }: { report: ProgressReport }) {
       {modules.length === 0 ? <p className="muted">אין עדיין תוכנית.</p> : modules.map((module) => (
         <div key={module.track + module.name} className="mod-row">
           <div className="row between">
-            <span>{module.name}{module.track === "ai" && <span className="pill hot">AI</span>}</span>
+            <span>{module.name}{module.track === "ai" && <span className="pill hot">AI</span>}{module.track === "guardio" && <span className="pill hot">Guardio</span>}</span>
             <small className="muted">{module.studiedCount}/{module.totalCount} · שליטה {module.averageMastery}</small>
           </div>
           <ProgressBar value={module.averageMastery} label={module.name} />

@@ -51,6 +51,13 @@ export class StudyService {
 
   /** Pick the format, then have the server prepare (or serve from the shared cache) the lesson. */
   async startLesson(topic: Topic, request: LessonRequest = {}): Promise<Lesson> {
+    if (topic.isAuthored) {
+      // Written in advance: the server serves it as is, so there is no format to choose.
+      const { lesson } = await this.ai.runJob("lesson", {
+        topicId: topic.id, format: "deep_reference", manual: false, choice: { reason: "שיעור שנכתב מראש למסלול.", manual: false, table: [] },
+      });
+      return Lesson.fromRecord(lesson);
+    }
     const [history, feedback, priors] = await Promise.all([
       this.lessons.listForUser(topic.userId),
       this.feedback.listForUser(topic.userId),

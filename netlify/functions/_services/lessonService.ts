@@ -3,6 +3,7 @@
 // own weak points. Everyone else gets a fully personal lesson, as before.
 import { createHash } from "node:crypto";
 import { inRollout, levelBand, pickTest, PROMPT_VERSION, TESTS_INITIAL, type LevelBand } from "../../../shared/lessonKeys";
+import { authoredLesson } from "../../../shared/tracks/authored";
 import { UserError } from "../_core/errors";
 import { log } from "../_core/context";
 import type { Clock, Json, LessonGenerator, LessonRow, LessonStore, Template, TemplateKey, TopicRow } from "./ports";
@@ -12,7 +13,10 @@ const WAIT_MS = 6 * 60_000;        // how long a second request waits for someon
 const POLL_MS = 3000;
 
 export interface StartArgs { topicId: string; format: string; manual: boolean; choice?: unknown }
-export interface StartResult { lesson: LessonRow; source: "cache" | "generated" | "personal"; after?: () => Promise<void> }
+export interface StartResult { lesson: LessonRow; source: "cache" | "generated" | "personal" | "authored"; after?: () => Promise<void> }
+
+/** The format column of lessons served from an authored track. */
+export const AUTHORED_FORMAT = "authored";
 
 const contentHash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export const learnerBrief = (learner: { display_name: string; answers: Json }) => ({ name: learner.display_name, ...learner.answers });
@@ -27,6 +31,15 @@ export class LessonService {
     const weakPoints = await this.store.lastWeakPoints(userId, topic.id);
     const isReview = topic.reviews > 0;
     const lessonFields = { user_id: userId, topic_id: topic.id, topic_kind: topic.kind, format: args.format, status: "ready", choice: args.choice ?? null };
+
+    // Authored tracks (shared/tracks): the lesson is already written, so serve it as is: no AI call, no waiting.
+    // Stored with format "authored" so the format statistics only learn from formats the selector can pick.
+    const authored = authoredLesson(topic.topic_key);
+    if (authored) {
+      const lesson = await this.store.insertLesson({ ...lessonFields, format: AUTHORED_FORMAT, choice: null, content: authored });
+      log("info", "lesson.start", { source: "authored", topic_key: topic.topic_key });
+      return { lesson, source: "authored" };
+    }
 
     const usesSharedCache = !!topic.topic_key && inRollout(userId, await this.store.cachePercent());
     const catalog = usesSharedCache ? await this.store.catalog(topic.topic_key!) : null;

@@ -18,11 +18,13 @@ const LessonPage = lazy(() => import("@/features/lessons/LessonPage"));
 const InterviewRoom = lazy(() => import("@/features/interviews/InterviewRoom"));
 const AdminPage = lazy(() => import("@/features/admin/AdminPage"));
 const PracticePage = lazy(() => import("@/features/practice/PracticePage"));
+const GuardioPage = lazy(() => import("@/features/guardio/GuardioPage"));
 
 interface NavDestination { path: string; label: string; icon: IconName }
 
 const DESTINATIONS: NavDestination[] = [
   { path: "/", label: "היום", icon: "dashboard" },
+  { path: "/guardio", label: "Guardio", icon: "target" },
   { path: "/plan", label: "תוכנית", icon: "map" },
   { path: "/practice", label: "תרגול", icon: "check" },
   { path: "/interviews", label: "ראיונות", icon: "mic" },
@@ -148,6 +150,7 @@ export default function App() {
             <Route path="/ai" element={<Navigate to="/plan?track=ai" replace />} />
             <Route path="/lesson/:topicId" element={<LessonPage />} />
             <Route path="/practice" element={<PracticePage />} />
+            <Route path="/guardio" element={<GuardioPage />} />
             <Route path="/interviews" element={<Interviews />} />
             <Route path="/interview/:interviewId" element={<InterviewRoom />} />
             <Route path="/jd" element={<JobMatch />} />

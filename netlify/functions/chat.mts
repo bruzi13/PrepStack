@@ -9,6 +9,14 @@ import { interviewById } from "../../shared/catalog";
 
 type ChatTurn = { role: "user" | "assistant"; content: string };
 
+/** Who the interviewer works for. "security" is the Guardio track: a hypothetical company, never real internals. */
+function companyDescription(company?: string): string {
+  if (company === "bigtech") return "a large global tech company";
+  if (company === "startup") return "an early-stage startup";
+  if (company === "security") return "a high-scale consumer and B2B cybersecurity company (a hypothetical scenario)";
+  return "an Israeli scale-up";
+}
+
 function systemFor(body: Record<string, any>): string {
   const lang = body.config?.lang === "en" ? "English" : "Hebrew (technical terms in English)";
   if (body.mode === "pair") {
@@ -19,7 +27,7 @@ function systemFor(body: Record<string, any>): string {
   }
   const interviewType = interviewById(body.type);
   const setup = body.config ?? {};
-  return `You are an experienced interviewer at ${setup.company === "bigtech" ? "a large global tech company" : setup.company === "startup" ? "an early-stage startup" : "an Israeli scale-up"} running a mock "${interviewType.title}" interview for a ${setup.level ?? "mid"}-level ${setup.role ?? "software engineer"} candidate${setup.stack ? ` who works with ${setup.stack}` : ""}. The whole interview should fit ${setup.minutes ?? interviewType.minutes} minutes.
+  return `You are an experienced interviewer at ${companyDescription(setup.company)} running a mock "${interviewType.title}" interview for a ${setup.level ?? "mid"}-level ${setup.role ?? "software engineer"} candidate${setup.stack ? ` who works with ${setup.stack}` : ""}. The whole interview should fit ${setup.minutes ?? interviewType.minutes} minutes.
 
 How to run it:
 ${interviewType.flow}

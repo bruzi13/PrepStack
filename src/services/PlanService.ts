@@ -2,7 +2,7 @@
 import type { AiEngine } from "@/ai/AiEngine";
 import type { PlanRepository } from "@/data/repositories/PlanRepository";
 import type { TopicRepository } from "@/data/repositories/TopicRepository";
-import type { PlanDraft, SuggestedTopic, Track } from "@/domain/records";
+import type { GeneratedTrack, PlanDraft, SuggestedTopic, Track } from "@/domain/records";
 import type { StudyPlan } from "@/domain/StudyPlan";
 import { TopicList } from "@/domain/TopicList";
 
@@ -21,7 +21,7 @@ export class PlanService {
   }
 
   /** Build (or rebuild) the plan for a track. Topics already studied in the old plan stay as history. */
-  async createPlan(userId: string, track: Track): Promise<StudyPlan> {
+  async createPlan(userId: string, track: GeneratedTrack): Promise<StudyPlan> {
     const draft = await this.ai.runJob("plan", { track });
     const previous = await this.plans.findActive(userId, track);
     if (previous) {
@@ -41,6 +41,7 @@ export class PlanService {
 
   /** Ask whether the market moved, and add any new topics to the plan. Returns how many were added. */
   async refreshFromMarket(plan: StudyPlan, current: TopicList): Promise<number> {
+    if (plan.track !== "main" && plan.track !== "ai") return 0; // authored tracks are not refreshed from the market
     const draft = await this.ai.runJob("plan", { track: plan.track, existing_titles: current.titles.slice(0, MAX_EXISTING_TITLES) });
     const newTopics = current.withoutExisting(PlanService.flattenModules(draft));
     await this.topics.addToPlan(plan, newTopics, current.size);

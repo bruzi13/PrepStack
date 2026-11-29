@@ -2,7 +2,10 @@
 // returns. Screens never use these directly; repositories turn rows into the domain models next to this file.
 import type { FormatId, TestType, TopicKind } from "@shared/catalog";
 
-export type Track = "main" | "ai";
+/** "guardio": the authored Guardio interview track (shared/tracks/guardio). */
+export type Track = "main" | "ai" | "guardio";
+/** Tracks whose plan the AI builds (the others are authored in advance). */
+export type GeneratedTrack = "main" | "ai";
 export type TopicStatus = "todo" | "learning" | "done";
 export type LessonStatus = "ready" | "done";
 export type InterviewStatus = "live" | "done";
@@ -19,6 +22,12 @@ export interface OnboardingAnswers {
 export interface ProfileRecord {
   id: string; user_id: string; display_name: string; role_key: string | null;
   answers: OnboardingAnswers; created_at?: string; updated_at?: string;
+  // Account facts, written by the database from auth.users (read-only for the browser).
+  email?: string | null; avatar_url?: string | null; auth_providers?: string[]; last_active_at?: string | null;
+  // Questionnaire facts copied out of `answers` so they can be queried and checked.
+  role_title?: string | null; current_level?: string | null; target_level?: string | null; stack?: string | null;
+  interview_date?: string | null; weekly_hours?: number | null; interview_lang?: string | null;
+  locale?: string; timezone?: string | null; onboarded_at?: string | null;
 }
 
 export interface PlanDetails {
@@ -103,6 +112,8 @@ export interface LessonTest {
 }
 export interface LessonContent {
   title: string; intro: string; blocks: LessonBlock[]; takeaways: string[]; interview_tips: string[]; test: LessonTest;
+  /** Written in advance as part of an authored track (shared/tracks), not generated for this learner. */
+  authored?: boolean;
 }
 
 export interface GradingReview {

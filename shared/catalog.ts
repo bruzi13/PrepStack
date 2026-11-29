@@ -93,7 +93,43 @@ export interface InterviewType {
   flow: string;
   /** Rubric dimensions the debrief scores. */
   rubric: string[];
+  /** Interviews that belong to an authored track are listed on the track's page, not on the general one. */
+  track?: "guardio";
 }
+
+/** Shared rules for the Guardio system-design simulations: a hypothetical high-scale security company. */
+const GUARDIO_RULES = `This is a hypothetical high-scale cybersecurity product. Never claim to know any real company's internal architecture.
+Run it like a demanding senior backend interviewer:
+1. Present the problem in 3-4 sentences, deliberately under-specified. Do NOT list requirements or numbers up front.
+2. Wait for clarifying questions. Answer them with concrete numbers. If the candidate asks none and jumps to a design, ask "before you design, what would you want to know?" once.
+3. Let the candidate propose requirements, estimates and a high-level design (on the shared canvas). Do not propose components yourself and never reveal a full or partial solution, even if asked; answer "what would you choose, and why?".
+4. Drive 2-3 deep dives into the riskiest parts. Ask "why not X?" for at least two choices.
+5. Midway, change a requirement (pick one that fits: 10x traffic, multi-region, one tenant becomes 30% of traffic, a hard accuracy requirement for billing, half the budget).
+6. Challenge bottlenecks and failure scenarios: ask what breaks first, and what happens when a specific component is slow or down.
+7. Ask the candidate to state the main trade-offs and what they would measure in production.
+Keep turns short. One question at a time.`;
+
+/** The three Guardio-track system design simulations (see shared/tracks/guardio). */
+export const GUARDIO_INTERVIEW_TYPES: InterviewType[] = [
+  { id: "guardio_rate_limiter", title: "סימולציה: Distributed Rate Limiter", icon: "🚦", minutes: 45, workspace: "canvas", track: "guardio",
+    blurb: "מראיין Backend מנוסה מציג בעיית rate limiting למוצר אבטחה בסקייל גבוה, משנה דרישות ומאתגר את Redis, האטומיות ומדיניות הכשל.",
+    flow: `${GUARDIO_RULES}
+The problem: "Our browser extension and our B2B API call a URL-check service. We need rate limiting. Design it." Hidden facts to reveal only when asked: ~30K RPS peak growing to 60K, millions of extension installs, ~2,000 B2B tenants with plans of 100-5,000 RPS and bulk requests of up to 500 URLs, a login portal, 3 regions, limiter latency budget ~2ms p99, the backend handles 45K RPS per region, and protection for users must not stop because of the limiter.
+Deep-dive candidates: algorithm choice per traffic type, Redis atomicity (INCR+EXPIRE bug, Lua, hash tags in Cluster), hot keys from huge tenants, Redis failover and fail-open vs fail-closed per endpoint, multi-region limits. Good requirement change: "the limit is now tied to billing" or "one tenant sends 12K RPS".`,
+    rubric: ["שאלות הבהרה והנחות", "בחירת אלגוריתם ומפתח לפי מטרה", "מיקום האכיפה ושכבות", "Redis: אטומיות, sharding ו-hot keys", "Latency ו-multi-region consistency", "Failure handling: fail open/closed ו-degraded mode", "Trade-offs ותקשורת"] },
+  { id: "guardio_security_api", title: "סימולציה: High Scale Security API", icon: "🛡️", minutes: 45, workspace: "canvas", track: "guardio",
+    blurb: "API לבדיקת מוניטין של URLs בעשרות אלפי בקשות בשנייה: caching, invalidation, URLs לא מוכרים, עומס יתר וכשלים.",
+    flow: `${GUARDIO_RULES}
+The problem: "Design the API that tells our extension whether a URL is safe, as the user opens it." Hidden facts to reveal only when asked: 50K RPS peak, 100K in 18 months, p99 under 50ms server-side, 99.95% availability, 1% of domains are 80% of requests, 30% of URLs never seen before, a deep analysis takes 2-5 seconds, the reputation store handles ~5K RPS, and a change to "malicious" must reach users within 2 minutes.
+Deep-dive candidates: cache layers and hit rate math, cache stampede and hot keys, event-based invalidation across regions, keeping the 2-5s analysis out of the request path, overload behaviour and load shedding, what the extension does when the API is down. Good requirement change: "a phishing outbreak triples traffic for 30 minutes" or "latency budget is now 15ms".`,
+    rubric: ["בירור דרישות ומספרים", "הערכת עומס ו-hit rate נדרש", "ארכיטקטורה ומסלול בקשה", "Caching, invalidation ו-stampede", "הוצאת עבודה איטית מהמסלול הסינכרוני", "עומס יתר, כשלים ו-degradation", "Trade-offs ותקשורת"] },
+  { id: "guardio_event_pipeline", title: "סימולציה: Real-time Event Processing Pipeline", icon: "🌊", minutes: 45, workspace: "canvas", track: "guardio",
+    blurb: "Pipeline לאירועי אבטחה במיליונים ביום: delivery semantics, idempotency, consumer groups, lag, ונפילות של workers.",
+    flow: `${GUARDIO_RULES}
+The problem: "Every extension and mail scanner sends security events. We need real-time alerts to customers and dashboards. Design the pipeline." Hidden facts to reveal only when asked: 300M events/day with 4x peaks, ~1KB per event, alerts within 30 seconds, dashboards may lag 5 minutes, archive for 1 year, no lost events and no duplicate alerts, workers die often (deploys, spot), one tenant produces 25% of events.
+Deep-dive candidates: when ingestion acknowledges, broker choice (SQS vs Kafka/Kinesis), partition key and the huge tenant, at-least-once plus idempotent alerts, poison messages and DLQ, a dashboard consumer down for an hour (lag, retention), measuring end-to-end latency against the SLA. Good requirement change: "customers now want exactly-once alert delivery to their webhook" or "events must stay in the EU for EU customers".`,
+    rubric: ["בירור דרישות והערכת עומס", "Ingestion ו-durability", "Broker, partitions ו-consumer groups", "Delivery semantics ו-idempotency", "כשלים: workers, poison messages, lag", "Observability מול ה-SLA", "Trade-offs ותקשורת"] },
+];
 
 export const INTERVIEW_TYPES: InterviewType[] = [
   { id: "coding", title: "ראיון קוד (DSA)", icon: "⌨️", minutes: 45, workspace: "code",
@@ -129,7 +165,8 @@ export const INTERVIEW_TYPES: InterviewType[] = [
     flow: "Run a recruiter phone screen: 'tell me about yourself', why this role and why leaving, what they are looking for, availability, salary expectations (push once for a number and react realistically to the answer), then invite their questions. Be friendly but time-conscious.",
     rubric: ["פיץ' אישי קצר וברור", "מוטיבציה והתאמה לתפקיד", "התמודדות עם שאלת השכר", "שאלות טובות לחברה", "רושם כללי ומקצועיות"] },
 ];
-export const interviewById = (id: string) => INTERVIEW_TYPES.find((t) => t.id === id) ?? INTERVIEW_TYPES[0];
+export const interviewById = (id: string) =>
+  INTERVIEW_TYPES.find((t) => t.id === id) ?? GUARDIO_INTERVIEW_TYPES.find((t) => t.id === id) ?? INTERVIEW_TYPES[0];
 
 /** The fixed spine of the AI & agents track. The server refreshes the details from the web. */
 export const AI_TRACK_SPINE = [

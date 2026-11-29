@@ -424,3 +424,15 @@ td.num { text-align: end; }
 .btn.google:hover:not(:disabled) { border-color: #1c1b19; }
 .or-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
 .or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- authored tracks (Guardio) ---------- */
+.track-title { text-align: end; }
+.sprint-day.today { border-color: var(--accent-line); box-shadow: inset 3px 0 0 var(--accent-line); }
+.sprint-items li > a, .sprint-items li > div { gap: 12px; }
+.cheat table { font-size: .9rem; }
+@media print {
+  .side, .tabbar, .track-tabs, .stats, .guardio .page-head p, .cheat-hide { display: none !important; }
+  .card { break-inside: avoid; box-shadow: none; }
+}
+.guardio .track-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.guardio .track-tabs a { white-space: nowrap; padding: 0 12px; }

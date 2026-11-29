@@ -25,6 +25,7 @@ import { PlanService } from "@/services/PlanService";
 import { PracticeService } from "@/services/PracticeService";
 import { ProgressService } from "@/services/ProgressService";
 import { StudyService } from "@/services/StudyService";
+import { TrackService } from "@/services/TrackService";
 
 export interface AppServices {
   /** Demo mode (npm run demo): sample content, data kept in this browser only. */
@@ -42,6 +43,8 @@ export interface AppServices {
   errorReporter: ErrorReporter;
   codeRunner: CodeRunner;
   jobMatch: JobMatchService;
+  /** Authored tracks such as the Guardio interview track. */
+  tracks: TrackService;
 }
 
 export function createAppServices(isDemo: boolean): AppServices {
@@ -89,5 +92,6 @@ export function createAppServices(isDemo: boolean): AppServices {
     errorReporter,
     codeRunner: new CodeRunner(),
     jobMatch: new JobMatchService(ai),
+    tracks: new TrackService(plans, topics),
   };
 }

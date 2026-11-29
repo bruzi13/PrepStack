@@ -29,6 +29,8 @@ export class Lesson {
   get hasScore(): boolean { return this.status === "done" && this.score != null; }
   get formatName(): string { return formatById(this.format).name; }
   get test(): LessonTest { return this.content.test; }
+  /** Written in advance as part of an authored track: there is no format to switch to. */
+  get isAuthored(): boolean { return !!this.content.authored; }
   get title(): string { return this.content.title; }
 
   completedSince(isoTimestamp: string): boolean {
