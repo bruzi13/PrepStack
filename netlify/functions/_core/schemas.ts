@@ -40,9 +40,11 @@ export const ChatRequest = z.object({
   config: z.record(z.unknown()).optional(),
   topic: z.object({ title: trimmedText(200) }).optional(),
   workspace: trimmedText(12_000).optional(),
-  /** Interview clock: minutes elapsed of the planned total, so the interviewer can pace the session. */
-  clock: z.object({ elapsed: z.number().min(0).max(600), total: z.number().min(1).max(600) }).optional(),
-  messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: trimmedText(12_000) })).min(1).max(60),
+  /** Mock interviews: the server loads the setup, status and clock from this row. */
+  interviewId: uuid.optional(),
+  // One message may carry the earlier part of a long interview, folded verbatim (InterviewTranscript.forInterviewer).
+  messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: trimmedText(60_000) })).min(1).max(60)
+    .refine((all) => all.reduce((sum, message) => sum + message.content.length, 0) <= 200_000, "conversation too long"),
 });
 
 /** Browser error report. */

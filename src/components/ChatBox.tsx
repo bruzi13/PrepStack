@@ -20,9 +20,11 @@ function speakerLabel(message: ChatMessage, otherSpeaker: string): string {
 }
 
 /** Chat transcript and composer. Supports dictation (speak your answer, as in a real interview) where the browser allows it. */
-export function ChatBox({ messages, streaming, busy, onSend, lang = "he", placeholder, otherSpeaker = "המראיין", footer }: {
+export function ChatBox({ messages, streaming, busy, onSend, lang = "he", placeholder, otherSpeaker = "המראיין", footer, closedNote }: {
   messages: ChatMessage[]; streaming: string; busy: boolean; onSend: (text: string) => void;
   lang?: string; placeholder?: string; otherSpeaker?: string; footer?: ReactNode;
+  /** When set, the conversation is over: no more messages, and this note says why. */
+  closedNote?: string;
 }) {
   const [draft, setDraft] = useState("");
   const [listening, setListening] = useState(false);
@@ -50,7 +52,7 @@ export function ChatBox({ messages, streaming, busy, onSend, lang = "he", placeh
 
   function send() {
     const text = draft.trim();
-    if (!text || busy) return;
+    if (!text || busy || closedNote) return;
     recognition.current?.stop();
     setDraft("");
     onSend(text);
@@ -72,14 +74,14 @@ export function ChatBox({ messages, streaming, busy, onSend, lang = "he", placeh
         <div ref={logEnd} />
       </div>
       <div className="composer">
-        <textarea rows={3} value={draft} placeholder={placeholder ?? "התשובה שלך…"} onChange={(event) => setDraft(event.target.value)}
+        <textarea rows={3} value={draft} disabled={!!closedNote} placeholder={closedNote ?? placeholder ?? "התשובה שלך…"} onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) send(); }} />
         <div className="row between">
           <div className="row">
             {SpeechRecognition && <button className={`btn small ${listening ? "rec" : ""}`} onClick={toggleDictation} title="הכתבה בקול">{listening ? "⏹ עצירה" : "🎤 דברו"}</button>}
             {footer}
           </div>
-          <button className="btn primary" onClick={send} disabled={busy || !draft.trim()}>שליחה</button>
+          <button className="btn primary" onClick={send} disabled={busy || !!closedNote || !draft.trim()}>שליחה</button>
         </div>
       </div>
     </div>

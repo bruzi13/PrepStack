@@ -15,6 +15,8 @@ import { ScorecardView } from "./ScorecardView";
 
 /** The clock turns red in the last two minutes. */
 const LOW_TIME_SECONDS = 120;
+/** While another finish writes the scorecard: check every 4 seconds, for up to 4 minutes. */
+const SCORECARD_POLL_MS = 4000, SCORECARD_POLLS = 60;
 
 const formatClock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
@@ -35,6 +37,7 @@ export default function InterviewRoom() {
   const canvas = useRef<ArchitectureCanvas>(ArchitectureDiagram.empty());
   const openingRequested = useRef(false);
   const timeUpSent = useRef(false);
+  const finishing = useRef(false);
 
   const type = interview?.type ?? null;
 
@@ -63,6 +66,8 @@ export default function InterviewRoom() {
         setLanguage(loaded.workspace.lang ?? "js");
         canvas.current = loaded.workspace.canvas ?? ArchitectureDiagram.empty();
       }
+      // Another tab or an earlier finish is writing the scorecard: wait for it instead of starting a second one.
+      if (loaded.isScoring) { void waitForScorecard(loaded.id); return; }
       if (!loaded.isLive) return;
       // The clock runs from when the interview started, so a reload does not give the time back.
       setSecondsLeft(loaded.secondsLeft());
@@ -88,14 +93,22 @@ export default function InterviewRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clockRunning]);
 
-  // Time is up: ask the interviewer to close, once, as soon as it is not mid-reply.
+  const timeIsUp = secondsLeft === 0 && !!interview?.isLive;
+
+  // Time is up: ask the interviewer to close (once, as soon as it is not mid-reply), then score the interview.
+  // The closing reply, or a failed one, both lead to the scorecard, so a time-up never leaves the room open.
   useEffect(() => {
-    if (secondsLeft !== 0 || !interview?.isLive || busy || timeUpSent.current || transcript.length < 2) return;
-    timeUpSent.current = true;
-    sendAnswer(TIME_UP_MESSAGE);
-    // sendAnswer reads the latest transcript; re-run only when the clock, the reply state or the transcript changes.
+    if (!timeIsUp || busy || transcript.length < 2) return;
+    if (!timeUpSent.current) {
+      timeUpSent.current = true;
+      sendAnswer(TIME_UP_MESSAGE);
+      return;
+    }
+    const closed = transcript[transcript.length - 1]?.role === "assistant";
+    if (closed || error) void finish();
+    // sendAnswer and finish read the latest state; re-run when the clock, the reply state or the transcript changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [secondsLeft, busy, transcript.length]);
+  }, [timeIsUp, busy, transcript.length, error]);
 
   function sendAnswer(text: string) {
     if (!interview) return;
@@ -115,11 +128,25 @@ export default function InterviewRoom() {
     setStreaming(""); setBusy(false);
   }
 
+  /** Poll until the scorecard another finish is writing is saved. */
+  async function waitForScorecard(id: string) {
+    setDebriefing(true);
+    for (let attempt = 0; attempt < SCORECARD_POLLS; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, SCORECARD_POLL_MS));
+      const latest = await interviews.find(id).catch(() => null);
+      if (latest?.isFinished && latest.scorecard) { setInterview(latest); setTranscript(latest.transcript); setDebriefing(false); return; }
+      if (latest?.isLive) { setInterview(latest); setDebriefing(false); return; }
+    }
+    setDebriefing(false);
+    setError("המשוב עדיין בהכנה. רעננו את הדף בעוד כמה דקות.");
+  }
+
   async function finish() {
-    if (!interview) return;
+    if (!interview || finishing.current) return;
+    finishing.current = true;
     setDebriefing(true); setError("");
     try { setInterview(await interviews.finish(interview, transcript, { ...workspaceState(), text: workspaceText() || null })); }
-    catch (failure) { setError((failure as Error).message); }
+    catch (failure) { setError((failure as Error).message); finishing.current = false; }
     setDebriefing(false);
   }
 
@@ -149,7 +176,8 @@ export default function InterviewRoom() {
         </button>
       </div>}
       <div className={`room-grid ${type.workspace === "none" ? "solo" : ""}`} data-pane={visiblePane === "workspace" ? "ws" : "chat"}>
-        <ChatBox messages={transcript} streaming={streaming} busy={busy} onSend={sendAnswer} lang={interview.config.lang} />
+        <ChatBox messages={transcript} streaming={streaming} busy={busy} onSend={sendAnswer} lang={interview.config.lang}
+          closedNote={timeIsUp ? "הזמן נגמר. הראיון נסגר והמשוב בהכנה." : !interview.isLive ? "הראיון הסתיים." : undefined} />
         {type.workspace === "code" && <div className="card ws">
           <div className="row between">
             <b>עורך משותף</b>

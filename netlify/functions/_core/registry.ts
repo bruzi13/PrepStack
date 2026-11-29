@@ -39,6 +39,9 @@ const claudeLessonGenerator: LessonGenerator = {
 
 const systemClock = { now: () => Date.now(), sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) };
 
+/** A debrief that has not finished in this long is presumed dead, and another finish may take over. */
+const DEBRIEF_LEASE_MS = 5 * 60_000;
+
 export function createServices(db: SupabaseClient): Services {
   const store = new SupabaseLessonStore(db);
   return {
@@ -103,11 +106,32 @@ class GradeTestJob implements JobHandler<"complete"> {
 
 class InterviewDebriefJob implements JobHandler<"debrief"> {
   async run(args: z.infer<typeof JobArgs.debrief>, context: JobContext): Promise<JobOutcome> {
-    const { data: interview } = await context.db.from("prep_interviews").select("type,config,transcript,workspace")
-      .eq("id", args.interviewId).eq("user_id", context.userId).maybeSingle();
-    if (!interview) throw new UserError("הראיון לא נמצא.", 404);
-    const transcript = ((interview.transcript ?? []) as Json[]).filter((message) => message.content !== "[START]");
-    return { result: await ai.debrief({ ...interview, transcript, profile: await learnerProfile(context) }) };
+    const db = context.db, where = { id: args.interviewId, user_id: context.userId };
+    // Claim the interview for scoring in one atomic update, so two finishes (a double click, time running out during
+    // a manual finish, two tabs) produce one scorecard. A claim older than the lease is presumed dead and retaken.
+    const staleBefore = new Date(Date.now() - DEBRIEF_LEASE_MS).toISOString();
+    const { data: claimed } = await db.from("prep_interviews")
+      .update({ status: "scoring", debrief_started_at: new Date().toISOString() })
+      .match(where).or(`status.eq.live,and(status.eq.scoring,debrief_started_at.lt.${staleBefore})`)
+      .select("type,config,transcript,workspace").maybeSingle();
+    if (!claimed) {
+      const { data: current } = await db.from("prep_interviews").select("status,scorecard").match(where).maybeSingle();
+      if (!current) throw new UserError("הראיון לא נמצא.", 404);
+      if (current.status === "done" && current.scorecard) return { result: current.scorecard };
+      throw new UserError("המשוב לראיון הזה כבר בהכנה. רעננו את הדף בעוד דקה.", 409);
+    }
+    try {
+      const transcript = ((claimed.transcript ?? []) as Json[]).filter((message) => message.content !== "[START]");
+      const scorecard = await ai.debrief({ ...claimed, transcript, profile: await learnerProfile(context) });
+      const { error } = await db.from("prep_interviews")
+        .update({ status: "done", scorecard, score: scorecard.score, finished_at: new Date().toISOString() }).match(where);
+      if (error) throw new Error(`saving the scorecard: ${error.message}`);
+      return { result: scorecard };
+    } catch (failure) {
+      // Let the learner try again instead of leaving the interview stuck in "scoring".
+      await db.from("prep_interviews").update({ status: "live", debrief_started_at: null }).match(where);
+      throw failure;
+    }
   }
 }
 

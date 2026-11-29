@@ -8,7 +8,8 @@ export type Track = "main" | "ai" | "guardio";
 export type GeneratedTrack = "main" | "ai";
 export type TopicStatus = "todo" | "learning" | "done";
 export type LessonStatus = "ready" | "done";
-export type InterviewStatus = "live" | "done";
+/** "scoring": the interview ended and the scorecard is being written (claimed by one debrief only). */
+export type InterviewStatus = "live" | "scoring" | "done";
 
 /* ---------------- database rows ---------------- */
 
@@ -74,6 +75,8 @@ export interface InterviewWorkspace { code?: string; lang?: "js" | "py"; canvas?
 export interface InterviewRecord {
   id: string; user_id: string; type: string; config: InterviewConfig; transcript: ChatMessage[];
   workspace: InterviewWorkspace | null; scorecard: Scorecard | null; score: number | null; status: InterviewStatus; created_at: string;
+  /** Fixed by the database when the interview is created (created_at + config.minutes). */
+  ends_at?: string | null; finished_at?: string | null;
 }
 
 /** Where a notebook entry came from: a lesson test, the grader's review, a mock interview, or daily practice. */
