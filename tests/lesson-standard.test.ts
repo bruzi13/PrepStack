@@ -8,7 +8,7 @@ import { RL_WHY } from "../shared/tracks/guardio/lessons/m1/rl-why";
 import { lessonScope } from "../netlify/functions/_services/gradingService";
 
 /** Lessons already rewritten to the standard. Each one joins this list when it is rewritten. */
-const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design", "hs-latency-capacity"];
+const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design", "hs-latency-capacity", "hs-scaling-lb"];
 
 describe("lessons written to the standard", () => {
   it.each(STANDARD_LESSONS)("%s passes the whole checklist", (key) => {
@@ -52,7 +52,7 @@ const INTRODUCED_IN: Record<string, string[]> = {
   "rl-algorithms": ["token bucket", "leaky bucket", "sliding window", "fixed window", "אסימונ"],
   "rl-distributed": ["lua", "incr", "hash tag", "crossslot", "race condition"],
   "rl-scale-failure": ["circuit breaker", "fail open", "fail closed", "half-open", "crdt", "failover", "מצב מוגבל"],
-  "hs-scaling-lb": ["round robin", "least connections", "sticky session", "consistent hashing", "l7"],
+  "hs-scaling-lb": ["round robin", "least outstanding", "sticky session", "consistent hashing", "power of two"],
   "hs-caching": ["cache aside", "cache-aside", "write through", "write-through", "write behind", "write-behind", "stampede"],
   "hs-overload": ["backpressure", "bulkhead", "graceful degradation"],
 };

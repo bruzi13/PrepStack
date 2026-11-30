@@ -23,7 +23,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
       id: "m2", title: "מודול 2 · High Scale Architecture", why: "איך מעריכים עומס, מוצאים את צוואר הבקבוק ומגדילים מערכת בלי שהיא תקרוס תחת עומס יתר.",
       lessons: [
         { key: "hs-latency-capacity", title: "Throughput, Latency, P99 ו-Capacity Planning: לחשוב במספרים", description: "RPS/QPS, Little's Law, Percentiles, הערכת עומסים מהירה, Load Testing ו-Performance Testing.", kind: "concept", minutes: 55, priority: 1 },
-        { key: "hs-scaling-lb", title: "Scaling ו-Load Balancing", description: "Horizontal מול Vertical, אלגוריתמי Load Balancing, L4 מול L7, Stateless ו-Sticky Sessions, Auto Scaling, API Gateway, Reverse Proxy ו-CDN.", kind: "concept", minutes: 45, priority: 1 },
+        { key: "hs-scaling-lb", title: "Scaling ו-Load Balancing: איך שרתים באמת חולקים עבודה", description: "Horizontal מול Vertical, אלגוריתמי Load Balancing, L4 מול L7, Stateless ו-Sticky Sessions, Auto Scaling, API Gateway, Reverse Proxy ו-CDN.", kind: "concept", minutes: 55, priority: 1 },
         { key: "hs-caching", title: "Caching בסקייל: אסטרטגיות, Invalidation ו-Stampede", description: "Cache Aside, Write Through, Write Behind, Invalidation, TTL, Cache Stampede, Hot Keys ו-Thundering Herd.", kind: "concept", minutes: 45, priority: 1 },
         { key: "hs-overload", title: "עומס יתר: Backpressure, Load Shedding ו-Graceful Degradation", description: "מה עושים כשהביקוש גדול מהקיבולת, איך מזהים Bottleneck ואיך נכשלים בצורה מבוקרת.", kind: "concept", minutes: 40, priority: 1 },
         { key: "hs-design", title: "תרגיל: API ל-50,000 RPS עם Latency נמוך", description: "תכנון API לבדיקת מוניטין של URL בסקייל גבוה, עם הערכת קיבולת, Caching ותוכנית לעומס יתר.", kind: "practical", minutes: 45, priority: 1 },
@@ -82,7 +82,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         items: [
           { kind: "review", label: "תרגול יומי ומחברת טעויות (שאלות מאתמול)", minutes: 15 },
           { kind: "lesson", label: "Throughput, Latency, P99 ו-Capacity Planning (3 יחידות)", minutes: 55, ref: "hs-latency-capacity" },
-          { kind: "lesson", label: "Scaling ו-Load Balancing", minutes: 40, ref: "hs-scaling-lb" },
+          { kind: "lesson", label: "Scaling ו-Load Balancing (3 יחידות)", minutes: 55, ref: "hs-scaling-lb" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "lesson", label: "Caching בסקייל", minutes: 45, ref: "hs-caching" },
           { kind: "lesson", label: "עומס יתר ו-Bottlenecks", minutes: 35, ref: "hs-overload" },
