@@ -14,7 +14,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
       lessons: [
         { key: "rl-why", title: "למה Rate Limiting: על מה מגינים, את מי סופרים ומה הלקוח מקבל", description: "Rate Limiting מול Throttling ו-Load Shedding, לפי מה מגבילים (User, IP, API Key, Tenant), Global מול Per-user, HTTP 429 ו-Retry-After, Gateway מול Application Layer.", kind: "concept", minutes: 50, priority: 1 },
         { key: "rl-algorithms", title: "חמשת האלגוריתמים: איך כל אחד סופר, ומה הוא מקריב", description: "Fixed Window, Sliding Window Log, Sliding Window Counter, Token Bucket ו-Leaky Bucket: Bursts, Fairness, Precision, Memory ו-Performance.", kind: "concept", minutes: 55, priority: 1 },
-        { key: "rl-distributed", title: "Rate Limiting מבוזר עם Redis: אטומיות ו-Lua", description: "Counters משותפים, Race Conditions בין שרתים, INCR/EXPIRE, Lua Scripts, שעונים, ו-Local + Global hybrid.", kind: "concept", minutes: 50, priority: 1 },
+        { key: "rl-distributed", title: "Rate Limiting מבוזר עם Redis: race conditions, אטומיות ו-Lua", description: "Counters משותפים, Race Conditions בין שרתים, INCR/EXPIRE, Lua Scripts, שעונים, ו-Local + Global hybrid.", kind: "concept", minutes: 55, priority: 1 },
         { key: "rl-scale-failure", title: "Redis תחת עומס וכשל: Hot Keys, Fail Open/Closed ו-Multi-region", description: "Hot Keys ו-Bottlenecks ב-Redis, Sharding ו-Replication, מה קורה כש-Redis נופל, Fail Open מול Fail Closed, ו-Consistency בין Regions.", kind: "concept", minutes: 45, priority: 1 },
         { key: "rl-design", title: "תרגיל: Distributed Rate Limiter ל-30,000+ RPS", description: "תכנון מלא: אלגוריתם, מיקום האכיפה, Storage, Consistency, Latency, Failure Handling ו-Scaling.", kind: "practical", minutes: 45, priority: 1 },
       ],
@@ -71,7 +71,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
           { kind: "lesson", label: "למה Rate Limiting: על מה מגינים, את מי סופרים ומה הלקוח מקבל (3 יחידות)", minutes: 50, ref: "rl-why" },
           { kind: "lesson", label: "חמשת האלגוריתמים: איך כל אחד סופר, ומה הוא מקריב (3 יחידות, עם הדמיה)", minutes: 55, ref: "rl-algorithms" },
           { kind: "break", label: "הפסקה", minutes: 15 },
-          { kind: "lesson", label: "Rate Limiting מבוזר עם Redis", minutes: 45, ref: "rl-distributed" },
+          { kind: "lesson", label: "Rate Limiting מבוזר עם Redis: race conditions, אטומיות ו-Lua (3 יחידות)", minutes: 55, ref: "rl-distributed" },
           { kind: "lesson", label: "Redis תחת עומס וכשל", minutes: 35, ref: "rl-scale-failure" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "exercise", label: "תרגיל: Rate Limiter ל-30K RPS (כתבו לפני שמסתכלים בכרטיסיות)", minutes: 45, ref: "rl-design" },
