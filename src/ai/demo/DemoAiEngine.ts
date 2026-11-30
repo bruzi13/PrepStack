@@ -77,6 +77,15 @@ export class DemoAiEngine implements AiEngine {
       return { score, review, extra };
     },
 
+    // Demo: the sample grader is not the real one, so a re-check keeps the score and shows a sample review.
+    regrade: async (args) => {
+      const [attempt] = await this.database.select<{ id: string; score: number }>("prep_attempts", { where: { id: args.attemptId } });
+      if (!attempt) throw new Error("המבחן לא נמצא.");
+      const review = { ...sampleReview(attempt.score), previous_score: attempt.score, regraded_at: new Date().toISOString() };
+      await this.database.update("prep_attempts", attempt.id, { review });
+      return { score: attempt.score, review, previousScore: attempt.score };
+    },
+
     debrief: async (args) => {
       const [interview] = await this.database.select<InterviewRecord>("prep_interviews", { where: { id: args.interviewId } });
       return sampleScorecard(interview?.type);

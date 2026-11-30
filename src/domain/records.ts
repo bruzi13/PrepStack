@@ -152,11 +152,20 @@ export interface GradingReview {
   improved_answer?: string;
   strengths?: string[];
   issues?: { severity: "critical" | "major" | "minor"; point: string; fix: string }[];
-  dimensions: { name: string; score: number; comment: string }[]; model_answer: string; next_steps: string[];
+  /** level: the grader's rubric level, 0-4 (shared/quizScoring.ts); score is computed from it for written answers. */
+  dimensions: { name: string; level?: number; score: number; comment: string }[]; model_answer: string; next_steps: string[];
   /** Quiz tests with an application exercise: the open answer's review is the main one, this is the exercise's. */
   exercise?: GradingReview;
+  /** After a re-check: the score breakdown line, and the score before it. */
+  extra?: string; previous_score?: number; regraded_at?: string;
 }
 export interface TestOutcome { score: number; review: GradingReview | null; extra?: string }
+
+/** A submitted test (prep_attempts). Written by the server; the browser reads it. */
+export interface AttemptRecord {
+  id: string; created_at: string; lesson_id: string; topic_id: string | null; kind: string; score: number;
+  review: GradingReview | null;
+}
 
 export interface ChatMessage { role: "user" | "assistant"; content: string; tool?: boolean }
 

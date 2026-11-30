@@ -282,8 +282,8 @@ export async function lessonForLearner(topic: LessonTopic, format: string, learn
 
 /* ---------------- grading ---------------- */
 const REVIEW_SCHEMA = S.obj({
-  score: S.int("0-100"),
-  verdict: S.str("one honest sentence: would it pass a real interview, and the single most important thing missing"),
+  score: S.int("0-100; for written answers it is recomputed from the levels, so do not adjust it"),
+  verdict: S.str("one balanced sentence: what the answer does well, and the single most important thing to improve"),
   right: S.arr(S.obj({ quote: S.str("a short quote of the learner's own words"), why: S.str("why this is right") })),
   wrong: S.arr(S.obj({
     severity: S.enm(["critical", "major", "minor"]),
@@ -293,7 +293,12 @@ const REVIEW_SCHEMA = S.obj({
     fix: S.str("the concrete fix"),
   })),
   improved_answer: S.str("Markdown: the learner's OWN answer rewritten with the fixes, their structure and words kept, changed or added parts in **bold**"),
-  dimensions: S.arr(S.obj({ name: S.str(), score: S.int("0-100"), comment: S.str() })),
+  dimensions: S.arr(S.obj({
+    name: S.str("the rubric criterion, short"),
+    level: S.int("0-4: 4 complete and correct, 3 correct with a small gap, 2 right direction with a significant part missing, 1 a substantive error, 0 not addressed or wrong"),
+    score: S.int("0-100; for written answers it is recomputed from the level"),
+    comment: S.str("what earned this level, and what would raise it"),
+  })),
   model_answer: S.str("Markdown: a complete strong answer, for comparison"),
   next_steps: S.arr(S.str(), "1-3 concrete things to practise, naming the lesson section to revisit"),
 });
@@ -301,15 +306,15 @@ const REVIEW_SCHEMA = S.obj({
 export async function grade(input: LooseJson) {
   const kind = String(input.kind);
   const gradingGuide: Record<string, string> = {
-    quiz: `Grade ONLY the open answer against the rubric (the multiple-choice part is scored separately). An empty or off-topic answer scores 0-15.`,
-    code: `The code was run against the tests; the results are given. Passing tests is 75% of the score (pass rate x 75). The other 25 points: complexity versus the best reasonable solution, readability, edge-case handling. Dimensions: נכונות, סיבוכיות, קריאות.`,
-    architecture: `Grade the design like a senior system-design interviewer. The submission is the canvas (components and the connections between them) plus the learner's notes. Use the rubric dimensions given in the test. Look for: unmet requirements, single points of failure, a data store that does not fit the access pattern, missing caching/queueing where the numbers demand it, components that are present but connected wrongly or serve no purpose, unjustified over-engineering. Say what is good as specifically as what is flawed. An almost empty canvas scores under 20.`,
+    quiz: `Grade ONLY the open answer against the rubric (the multiple-choice part is scored separately). One dimension per idea in the rubric. An empty or off-topic answer is level 0 on every dimension.`,
+    code: `The code was run against the tests; the results are given. Passing tests is 75% of the score (pass rate x 75). The other 25 points: complexity versus the best reasonable solution, readability, edge-case handling. Dimensions: נכונות, סיבוכיות, קריאות. For code, the score field is used as is; set each level to match its dimension.`,
+    architecture: `Grade the design like a senior system-design interviewer. The submission is the canvas (components and the connections between them) plus the learner's notes. Use the rubric dimensions given in the test. Look for: unmet requirements, single points of failure, a data store that does not fit the access pattern, missing caching/queueing where the numbers demand it, components that are present but connected wrongly or serve no purpose, unjustified over-engineering. Say what is good as specifically as what is flawed. An almost empty canvas is level 0-1 on every dimension.`,
     practical: `Grade the written deliverable against the rubric criteria; one dimension per criterion. Check correctness line by line where it is code, a query or a config.`,
   };
   return askJson({
     system: BASE,
     effort: "medium",
-    user: `Grade this end-of-lesson test submission. Be fair and exact: the learner relies on this score to know whether they are ready for a real interview, so do not inflate it.
+    user: `Grade this end-of-lesson test submission. Be fair and calibrated: the learner relies on the feedback to know what to fix and whether they are ready. Neither inflate nor deflate.
 ${FEEDBACK_STANDARD_PROMPT}
 ${gradingGuide[kind] ?? gradingGuide.practical}
 

@@ -55,6 +55,7 @@ export default function GuardioPage() {
         <div className="card"><small className="muted">שליטה ממוצעת</small><div className="stat-value">{studied.length ? averageMastery : "—"}</div></div>
         <div className="card"><small className="muted">מבחן מסכם</small><div className="stat-value">{exam?.lastScore != null ? Math.round(exam.lastScore) : "עוד לא"}</div></div>
       </div>
+      <p><Link className="link" to="/tests">המבחנים שלי: ציונים, משוב ובדיקה מחדש ←</Link></p>
       <nav className="track-tabs" aria-label="חלקי המסלול">
         {TABS.map(([id, label]) => (
           <Link key={id} to={`/guardio?tab=${id}`} aria-current={tab === id ? "page" : undefined} onClick={() => setSearchParams({ tab: id })}>{label}</Link>

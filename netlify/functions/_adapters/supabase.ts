@@ -81,4 +81,12 @@ export class SupabaseLessonStore implements LessonStore, GradingStore {
     must(await this.db.from("prep_attempts").insert({ user_id: userId, lesson_id: lesson.id, topic_id: lesson.topic_id, kind: result.kind, submission: result.submission, score: result.score, review: result.review }), "attempt");
     must(await this.db.from("prep_lessons").update({ status: "done", score: result.score, minutes: result.minutes, completed_at: new Date().toISOString() }).eq("id", lesson.id).eq("user_id", userId), "lessonDone");
   }
+  async attempt(userId: string, attemptId: string) {
+    return must(await this.db.from("prep_attempts").select("id,lesson_id,kind,submission,score,review").eq("id", attemptId).eq("user_id", userId).maybeSingle(), "attempt") as
+      { id: string; lesson_id: string; kind: string; submission: Json; score: number; review: Json | null } | null;
+  }
+  async saveRegrade(userId: string, attempt: { id: string; lesson_id: string }, result: { score: number; review: Json }) {
+    must(await this.db.from("prep_attempts").update({ score: result.score, review: result.review }).eq("id", attempt.id).eq("user_id", userId), "regrade");
+    must(await this.db.from("prep_lessons").update({ score: result.score }).eq("id", attempt.lesson_id).eq("user_id", userId), "regradeLesson");
+  }
 }

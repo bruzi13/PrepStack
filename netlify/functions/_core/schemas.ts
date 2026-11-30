@@ -22,6 +22,7 @@ export const JobArgs = {
     minutes: z.number().min(0).max(600),
   }).strict(),
   debrief: z.object({ interviewId: uuid }).strict(),
+  regrade: z.object({ attemptId: uuid }).strict(),
   jd: z.object({ text: trimmedText(20_000).min(80) }).strict(),
   custom: z.object({ request: trimmedText(2000).min(2), existing_titles: z.array(trimmedText(200)).max(300) }).strict(),
 } as const;
@@ -73,7 +74,8 @@ export const Review = z.object({
   right: z.array(z.object({ quote: z.string(), why: z.string() })),
   wrong: z.array(z.object({ severity: Severity, quote: z.string(), problem: z.string(), why_it_matters: z.string(), fix: z.string() })),
   improved_answer: z.string(),
-  dimensions: z.array(z.object({ name: z.string(), score: z.number(), comment: z.string() })), model_answer: z.string(), next_steps: z.array(z.string()),
+  dimensions: z.array(z.object({ name: z.string(), level: z.number().int().min(0).max(4).optional(), score: z.number(), comment: z.string() })),
+  model_answer: z.string(), next_steps: z.array(z.string()),
 }).passthrough();
 
 /** Parse or throw a readable error naming the first bad field (for logs; learners see a generic message). */

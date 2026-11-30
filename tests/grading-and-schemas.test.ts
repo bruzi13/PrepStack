@@ -7,7 +7,7 @@ import { levelBand, pickTest, topicKey } from "../shared/lessonKeys";
 const quizLesson = { id: "l1", topic_id: "t1", status: "ready", content: { test: { type: "quiz", quiz: [{ answer: 0 }, { answer: 2 }, { answer: 1 }, { answer: 3 }], open_question: "", open_rubric: "" } } };
 
 function grading(lesson: Record<string, any> | null = quizLesson) {
-  const store = { lesson: vi.fn(async () => lesson as any), topicTitle: vi.fn(async () => "Hash tables"), learner: vi.fn(async () => ({ display_name: "x", answers: {} })), saveResult: vi.fn(async () => undefined) };
+  const store = { lesson: vi.fn(async () => lesson as any), topicTitle: vi.fn(async () => "Hash tables"), learner: vi.fn(async () => ({ display_name: "x", answers: {} })), saveResult: vi.fn(async () => undefined), attempt: vi.fn(async () => null as any), saveRegrade: vi.fn(async () => undefined) };
   const grader = { grade: vi.fn(async () => ({ score: 80, verdict: "", right: [], wrong: [], improved_answer: "", dimensions: [], model_answer: "", next_steps: [] })) };
   return { store, grader, svc: new GradingService(store, grader) };
 }
@@ -33,6 +33,37 @@ describe("GradingService", () => {
     const noExercise = await grading(full).svc.complete("u1", { lessonId: "l1", kind: "quiz", submission: { answers: [0, 2, 1, 3], open: "my answer", exercise: " " }, minutes: 5 });
     expect(noExercise.score).toBe(52); // 0.2 * 100 + 0.4 * 80 + 0.4 * 0
     expect(noExercise.extra).toContain("תרגיל יישום: לא נענה (40% מהציון)");
+  });
+
+  it("scores a written answer from the grader's levels per criterion, not from the number the model wrote", async () => {
+    const levels = { score: 30, verdict: "", right: [], wrong: [], improved_answer: "", model_answer: "", next_steps: [],
+      dimensions: [{ name: "a", level: 3, score: 10, comment: "" }, { name: "b", level: 0, score: 0, comment: "" }, { name: "c", level: 4, score: 10, comment: "" }] };
+    const practical = { ...quizLesson, content: { test: { type: "practical", practical: { task: "t", deliverable: "d", rubric: ["a", "b", "c"] } } } };
+    const { svc, grader } = grading(practical);
+    grader.grade.mockResolvedValueOnce(levels as any);
+    const r = await svc.complete("u1", { lessonId: "l1", kind: "practical", submission: { answer: "x" }, minutes: 5 });
+    expect(r.score).toBe(63); // (90 + 0 + 100) / 3, one missing criterion costs only its share
+    expect((r.review as any).dimensions.map((d: any) => d.score)).toEqual([90, 0, 100]);
+  });
+
+  it("grades a submitted test again with the current grader, and keeps the old score", async () => {
+    const full = { ...quizLesson, status: "done", content: { test: { ...quizLesson.content.test, open_question: "explain", open_rubric: "ideas", practical: { task: "design it", deliverable: "d", rubric: ["r"] } } } };
+    const { svc, store, grader } = grading(full);
+    store.attempt.mockResolvedValueOnce({ id: "a1", lesson_id: "l1", kind: "quiz", submission: { answers: [0, 2, 1, 3], open: "x", exercise: "y" }, score: 42, review: null });
+    grader.grade.mockResolvedValue({ score: 10, verdict: "", right: [], wrong: [], improved_answer: "", model_answer: "", next_steps: [], dimensions: [{ name: "a", level: 3, score: 0, comment: "" }] } as any);
+    const r = await svc.regrade("u1", "a1");
+    expect(r.score).toBe(92); // 0.2 * 100 + 0.4 * 90 + 0.4 * 90, a done lesson can still be re-checked
+    expect(r.previousScore).toBe(42);
+    expect(store.saveRegrade).toHaveBeenCalledWith("u1", expect.objectContaining({ id: "a1" }), expect.objectContaining({ score: 92 }));
+    expect(store.saveResult).not.toHaveBeenCalled();
+  });
+
+  it("keeps the model's score for code", async () => {
+    const code = { ...quizLesson, content: { test: { type: "code", code: { title: "t", statement: "s", reference_js: "r" } } } };
+    const { svc, grader } = grading(code);
+    grader.grade.mockResolvedValueOnce({ score: 90, verdict: "", right: [], wrong: [], improved_answer: "", model_answer: "", next_steps: [], dimensions: [{ name: "a", level: 1, score: 90, comment: "" }] } as any);
+    const r = await svc.complete("u1", { lessonId: "l1", kind: "code", submission: { code: "x", passed: 5, total: 5 }, minutes: 3 });
+    expect(r.score).toBe(90);
   });
 
   it("spreads the weight over the parts a test has (a generated lesson has no exercise)", async () => {

@@ -1,5 +1,5 @@
 import { Lesson } from "@/domain/Lesson";
-import type { FormatPrior, LessonRecord } from "@/domain/records";
+import type { AttemptRecord, FormatPrior, LessonRecord } from "@/domain/records";
 import { Repository } from "./Repository";
 
 /** Lessons and attempts are written by the server; the browser reads them and may delete an unfinished lesson. */
@@ -19,6 +19,11 @@ export class LessonRepository extends Repository<LessonRecord, Lesson> {
 
   deleteUnfinished(lessonId: string): Promise<void> {
     return this.database.delete(this.table, { id: lessonId });
+  }
+
+  /** The learner's submitted tests, newest first. */
+  listAttempts(userId: string, limit = 50): Promise<AttemptRecord[]> {
+    return this.database.select<AttemptRecord>("prep_attempts", { where: { user_id: userId }, orderBy: "created_at", ascending: false, limit });
   }
 
   /** Anonymous averages across all learners, per format and kind of topic. */

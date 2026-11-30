@@ -469,3 +469,8 @@ td.num { text-align: end; }
 .unit-break { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 28px 0 12px; padding-top: 16px; border-top: 2px dashed var(--line); text-align: center; }
 .unit-break span { font-weight: 700; font-size: 1.05rem; }
 .review-part { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+
+/* "המבחנים שלי" */
+.attempt .row { align-items: center; gap: 8px; }
+.attempt-score { font-size: 1.4rem; }
+.pill.warn { background: color-mix(in srgb, #f5a524 18%, transparent); }

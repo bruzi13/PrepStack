@@ -104,6 +104,12 @@ class GradeTestJob implements JobHandler<"complete"> {
   }
 }
 
+class RegradeTestJob implements JobHandler<"regrade"> {
+  async run(args: z.infer<typeof JobArgs.regrade>, context: JobContext): Promise<JobOutcome> {
+    return { result: await context.services.grading.regrade(context.userId, args.attemptId) };
+  }
+}
+
 class InterviewDebriefJob implements JobHandler<"debrief"> {
   async run(args: z.infer<typeof JobArgs.debrief>, context: JobContext): Promise<JobOutcome> {
     const db = context.db, where = { id: args.interviewId, user_id: context.userId };
@@ -165,6 +171,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   plan: new StudyPlanJob(),
   lesson: new StartLessonJob(),
   complete: new GradeTestJob(),
+  regrade: new RegradeTestJob(),
   debrief: new InterviewDebriefJob(),
   jd: new JobDescriptionJob(),
   custom: new TopicRequestJob(),

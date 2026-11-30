@@ -3,7 +3,7 @@
 import { UserError } from "../_core/errors";
 import type { Json, Learner } from "./ports";
 import { learnerBrief } from "./lessonService";
-import { combineQuizScore, quizPercent, quizShares } from "../../../shared/quizScoring";
+import { combineQuizScore, LEVEL_POINTS, quizPercent, quizShares, scoreFromLevels } from "../../../shared/quizScoring";
 
 export { quizPercent };
 
@@ -12,11 +12,14 @@ export interface GradingStore {
   topicTitle(topicId: string): Promise<string>;
   learner(userId: string): Promise<Learner>;
   saveResult(userId: string, lesson: { id: string; topic_id: string }, result: { kind: string; submission: Json; score: number; review: Json | null; minutes: number }): Promise<void>;
+  attempt(userId: string, attemptId: string): Promise<{ id: string; lesson_id: string; kind: string; submission: Json; score: number; review: Json | null } | null>;
+  saveRegrade(userId: string, attempt: { id: string; lesson_id: string }, result: { score: number; review: Json }): Promise<void>;
 }
 export interface Grader { grade(input: Json): Promise<Json> }
 
 export interface CompleteArgs { lessonId: string; kind: "quiz" | "code" | "architecture" | "practical"; submission: Json; minutes: number }
 export interface CompleteResult { score: number; review: Json | null; extra?: string }
+export interface RegradeResult extends CompleteResult { previousScore: number }
 
 /** The part of the test the grader needs, per kind (same as the browser sent before). */
 export function testFor(test: Json, kind: string): Json {
@@ -40,6 +43,18 @@ export function lessonScope(content: Json): Json {
   return { title: content?.title ?? "", goals, takeaways: Array.isArray(content?.takeaways) ? content.takeaways : [] };
 }
 
+/**
+ * Written answers: the score comes from the grader's level per rubric criterion (shared/quizScoring.ts), not from the
+ * number the model wrote. Code keeps the model's score, which follows the test pass rate.
+ */
+export function scoreByLevels(kind: string, review: Json): Json {
+  if (kind === "code") return review;
+  const score = scoreFromLevels(review?.dimensions);
+  if (score === null) return review;
+  const dimensions = review.dimensions.map((dimension: Json) => ({ ...dimension, score: LEVEL_POINTS[dimension.level] }));
+  return { ...review, dimensions, score };
+}
+
 export class GradingService {
   constructor(private store: GradingStore, private grader: Grader) {}
 
@@ -50,9 +65,34 @@ export class GradingService {
     const test = (lesson.content?.test ?? {}) as Json;
     if (test.type && test.type !== args.kind) throw new UserError("סוג המבחן לא תואם לשיעור.", 400);
 
+    const result = await this.evaluate(userId, lesson, args.kind, args.submission);
+    await this.store.saveResult(userId, lesson, { kind: args.kind, submission: args.submission, ...result, minutes: args.minutes });
+    return result;
+  }
+
+  /**
+   * Grade a test that was already submitted again, with the current grader (decided 2026-11-30, with the grader spec,
+   * content/GRADER-SPEC.md). The new score and review replace the old ones; the old score is kept in the review.
+   */
+  async regrade(userId: string, attemptId: string): Promise<RegradeResult> {
+    const attempt = await this.store.attempt(userId, attemptId);
+    if (!attempt) throw new UserError("המבחן לא נמצא.", 404);
+    if (attempt.kind === "code") throw new UserError("מבחני קוד נבדקים לפי הבדיקות שרצו, ולא צריך לבדוק אותם מחדש.", 400);
+    const lesson = await this.store.lesson(userId, attempt.lesson_id);
+    if (!lesson) throw new UserError("השיעור של המבחן הזה לא נמצא.", 404);
+    const result = await this.evaluate(userId, lesson, attempt.kind, attempt.submission ?? {});
+    const review = { ...(result.review ?? {}), extra: result.extra, previous_score: attempt.score, regraded_at: new Date().toISOString() };
+    await this.store.saveRegrade(userId, attempt, { score: result.score, review });
+    return { ...result, review, previousScore: attempt.score };
+  }
+
+  /** Score a submission against the lesson's test: multiple choice by the key, written parts by the grader. */
+  private async evaluate(userId: string, lesson: { topic_id: string; content: Json }, kind: string, submission: Json): Promise<CompleteResult> {
+    const test = (lesson.content?.test ?? {}) as Json;
     const context = (async () => ({ topic: { title: await this.store.topicTitle(lesson.topic_id) }, profile: learnerBrief(await this.store.learner(userId)) }))();
-    const grade = async (kind: string = args.kind, part: Json = testFor(test, args.kind), submission: Json = args.submission) =>
-      this.grader.grade({ kind, ...(await context), lesson: lessonScope(lesson.content), test: part, submission });
+    const grade = async (gradeKind: string = kind, part: Json = testFor(test, kind), gradeSubmission: Json = submission) =>
+      scoreByLevels(gradeKind, await this.grader.grade({ kind: gradeKind, ...(await context), lesson: lessonScope(lesson.content), test: part, submission: gradeSubmission }));
+    const args = { kind, submission };
 
     let score: number, review: Json | null = null, extra: string | undefined;
     if (args.kind === "quiz") {
@@ -78,7 +118,6 @@ export class GradingService {
       if (args.kind === "code") extra = `${Number(args.submission.passed) || 0}/${Number(args.submission.total) || 0} בדיקות עברו`;
     }
     score = Math.max(0, Math.min(100, Math.round(score)));
-    await this.store.saveResult(userId, lesson, { kind: args.kind, submission: args.submission, score, review, minutes: args.minutes });
     return { score, review, extra };
   }
 }

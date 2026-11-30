@@ -19,6 +19,7 @@ const InterviewRoom = lazy(() => import("@/features/interviews/InterviewRoom"));
 const AdminPage = lazy(() => import("@/features/admin/AdminPage"));
 const PracticePage = lazy(() => import("@/features/practice/PracticePage"));
 const GuardioPage = lazy(() => import("@/features/guardio/GuardioPage"));
+const TestHistoryPage = lazy(() => import("@/features/lessons/TestHistoryPage"));
 
 /** feature: shown only to learners the maintainer opened it for (prep_profiles.features). */
 interface NavDestination { path: string; label: string; icon: IconName; feature?: string }
@@ -154,6 +155,7 @@ export default function App() {
             <Route path="/ai" element={<Navigate to="/plan?track=ai" replace />} />
             <Route path="/lesson/:topicId" element={<LessonPage />} />
             <Route path="/practice" element={<PracticePage />} />
+            <Route path="/tests" element={<TestHistoryPage />} />
             <Route path="/guardio" element={canUse("guardio") ? <GuardioPage /> : <Navigate to="/" replace />} />
             <Route path="/interviews" element={<Interviews />} />
             <Route path="/interview/:interviewId" element={<InterviewRoom />} />

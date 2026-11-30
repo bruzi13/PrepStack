@@ -20,6 +20,7 @@ export interface JobContracts {
   plan: { args: { track: GeneratedTrack; existing_titles?: string[] }; result: PlanDraft };
   lesson: { args: { topicId: string; format: FormatId; manual: boolean; choice: FormatChoiceRecord }; result: { lesson: LessonRecord; source: string } };
   complete: { args: { lessonId: string; kind: TestKind; submission: Record<string, unknown>; minutes: number }; result: TestOutcome };
+  regrade: { args: { attemptId: string }; result: TestOutcome & { previousScore: number } };
   debrief: { args: { interviewId: string }; result: Scorecard };
   jd: { args: { text: string }; result: JobAnalysis };
   custom: { args: { request: string; existing_titles: string[] }; result: CustomTopicsDraft };

@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "eval:lessons": "tsx scripts/eval-lessons.ts",
+    "calibrate:grader": "tsx scripts/calibrate-grader.ts",
     "check": "npm run typecheck && npm run lint && npm run test && vite build"
   },
   "dependencies": {

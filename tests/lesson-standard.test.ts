@@ -6,6 +6,8 @@ import { combineQuizScore, quizShares } from "../shared/quizScoring";
 import { advance, initialState, send, sendMany, worstSpan } from "../src/features/lessons/simulators/rateLimiter";
 import { RL_WHY } from "../shared/tracks/guardio/lessons/m1/rl-why";
 import { lessonScope } from "../netlify/functions/_services/gradingService";
+import { MODULE_1_CASES } from "../scripts/grader-calibration/module1";
+import { graderInput } from "../scripts/calibrate-grader";
 
 /** Lessons already rewritten to the standard. Each one joins this list when it is rewritten. */
 const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design", "hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design", "rel-queues", "rel-retries", "rel-resilience", "rel-design", "db-modeling", "db-transactions", "db-scale", "db-design", "sd-method", "sd-defend"];
@@ -88,6 +90,21 @@ describe("tests examine only what was taught", () => {
     expect(scope.goals).toHaveLength(5);
     expect(scope.goals[0]).toMatch(/^להסביר/);
     expect(scope.takeaways).toEqual(RL_WHY.takeaways);
+  });
+});
+
+describe("grader calibration set", () => {
+  it("has a strong, a medium and a weak answer for every Rate Limiting lesson, each with a valid range and a real test", () => {
+    for (const lesson of MODULE_ORDERS[0]) {
+      const cases = MODULE_1_CASES.filter((item) => item.lesson === lesson);
+      expect(cases.length, lesson).toBe(3);
+    }
+    for (const item of MODULE_1_CASES) {
+      expect(item.expected[0]).toBeLessThan(item.expected[1]);
+      const input = graderInput(item);
+      expect(input.test.task.length, item.id).toBeGreaterThan(100);
+      expect(input.lesson.goals.length).toBeGreaterThanOrEqual(3);
+    }
   });
 });
 

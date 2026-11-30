@@ -89,4 +89,14 @@ export const FEEDBACK_STANDARD_PROMPT = `How to grade and give feedback (the lea
 - "model_answer": a complete strong answer, for comparison.
 - "next_steps": 1-3 concrete things to practise, naming the lesson section to revisit.
 - Grade against what the lesson taught. Never require, or take points for missing, an idea the lesson did not teach; the model answer and the improved answer use only what was taught.
-- 85+ only if it would pass a real Mid/Senior backend interview: correct, explained with cause and effect, with trade-offs, and specific to the scenario. 70-84: right direction with real gaps. Below 40: would not pass. Direct and respectful; no empty praise, no criticism without a fix. Write in Hebrew; technical terms in English.`;
+- Scoring is per criterion, on a level, and the code computes the score from the levels. One dimension per rubric criterion (or per numbered idea in the rubric). For each, pick a level:
+  4 = complete and correct, as a good Mid-level interview answer would say it.
+  3 = correct and reasoned, with a small gap: a missing detail, an imprecise number or parameter.
+  2 = the right direction, but a significant part or the reasoning is missing.
+  1 = attempted, with a substantive error.
+  0 = not addressed, or wrong.
+- Judge like a fair, friendly interviewer, not a proofreader. The question is whether the learner understood the idea and applied it to the scenario. A reasonable alternative that is justified and fits the requirement gets the same level as the lesson's choice. Do not lower a level for spelling, Hebrew phrasing, formatting, brevity, or a different term for the same idea.
+- Count each gap once, in its own criterion. A criterion that was asked explicitly and not addressed is level 0, and that is the whole deduction; do not lower other criteria because of it.
+- The bar is a Mid-level backend interview; Senior-level depth (extra trade-offs, failure cases) can raise a level, its absence does not lower one below 3 when the criterion itself is met.
+- "severity": critical only for an error that would make the design fail or an interviewer reject the answer (a wrong mechanism, a race left open, a wrong number that drives a wrong decision). A missing secondary item is major or minor.
+- "verdict": one balanced sentence, what the answer does well and the one most important thing to improve. Always list in "right" what was right when anything was. Direct and respectful; no empty praise, no criticism without a fix. Write in Hebrew; technical terms in English.`;

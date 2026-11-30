@@ -10,7 +10,7 @@ import type { PracticeService } from "@/services/PracticeService";
 import { FormatSelector, type FormatChoice } from "@/domain/FormatSelector";
 import { Lesson } from "@/domain/Lesson";
 import type { LessonFeedbackInput } from "@/domain/LessonFeedback";
-import type { ChatMessage, TestOutcome } from "@/domain/records";
+import type { AttemptRecord, ChatMessage, TestOutcome } from "@/domain/records";
 import { SpacedRepetitionScheduler } from "@/domain/SpacedRepetitionScheduler";
 import type { Topic } from "@/domain/Topic";
 import { TopicList } from "@/domain/TopicList";
@@ -41,6 +41,23 @@ export class StudyService {
     private readonly feedback: FeedbackRepository,
     private readonly practice: PracticeService,
   ) {}
+
+  /** Every submitted test with its topic, and whether it can be re-checked with the current grader. */
+  async testHistory(userId: string): Promise<TestHistoryItem[]> {
+    const [attempts, topics] = await Promise.all([this.lessons.listAttempts(userId), this.topics.listForUser(userId)]);
+    const titles = new Map(topics.map((topic) => [topic.id, topic.title]));
+    return attempts.map((attempt) => ({
+      id: attempt.id, createdAt: attempt.created_at, kind: attempt.kind, score: attempt.score, review: attempt.review,
+      topicId: attempt.topic_id, topicTitle: attempt.topic_id ? titles.get(attempt.topic_id) ?? "" : "",
+      previousScore: attempt.review?.previous_score,
+      canRegrade: attempt.kind !== "code" && !gradedWithLevels(attempt.review),
+    }));
+  }
+
+  /** Grade a submitted test again with the current grader (content/GRADER-SPEC.md). */
+  regrade(attemptId: string) {
+    return this.ai.runJob("regrade", { attemptId });
+  }
 
   findTopic(topicId: string): Promise<Topic | null> {
     return this.topics.findById(topicId);
@@ -116,4 +133,15 @@ export class StudyService {
       })),
     };
   }
+}
+
+export interface TestHistoryItem {
+  id: string; createdAt: string; kind: string; score: number; review: AttemptRecord["review"];
+  topicId: string | null; topicTitle: string; previousScore?: number; canRegrade: boolean;
+}
+
+/** Reviews from the current grader carry a level per criterion; older ones do not. */
+function gradedWithLevels(review: AttemptRecord["review"]): boolean {
+  const all = [...(review?.dimensions ?? []), ...(review?.exercise?.dimensions ?? [])];
+  return all.length > 0 && all.every((dimension) => typeof dimension.level === "number");
 }

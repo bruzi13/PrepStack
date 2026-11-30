@@ -101,7 +101,7 @@ const SEVERITY_LABEL = { critical: "קריטי", major: "משמעותי", minor:
 function verdictHeadline(score: number): string {
   if (score >= 85) return "מוכנים לראיון בנושא הזה";
   if (score >= 70) return "טוב, עם כמה דברים לחזק";
-  if (score >= 40) return "יש בסיס, צריך עוד תרגול";
+  if (score >= 50) return "יש בסיס, צריך עוד תרגול";
   return "כדאי לחזור על הנושא";
 }
 
@@ -129,7 +129,7 @@ function ReviewBody({ review }: { review: GradingReview }) {
       {<>
         {review.dimensions.length > 0 && <div className="dims">{review.dimensions.map((dimension) => (
           <div key={dimension.name} className="dim">
-            <div className="dim-top"><span>{dimension.name}</span><b>{dimension.score}</b></div>
+            <div className="dim-top"><span>{dimension.name}</span><b>{dimension.score}{typeof dimension.level === "number" && <small className="muted"> · רמה {dimension.level}/4</small>}</b></div>
             <ProgressBar value={dimension.score} /><small className="muted">{dimension.comment}</small>
           </div>
         ))}</div>}
