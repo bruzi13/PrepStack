@@ -50,7 +50,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
     {
       id: "m5", title: "מודול 5 · Backend System Design Interview", why: "הידע לא שווה הרבה אם לא מציגים אותו בסדר. כאן לומדים להוביל את הדיון ולהגן על החלטות.",
       lessons: [
-        { key: "sd-method", title: "שיטת העבודה: מהבהרה ועד ארכיטקטורה", description: "עשרת השלבים: שאלות הבהרה, Functional ו-Non-functional Requirements, Capacity Estimation, High-level Architecture, רכיבים ו-Data Flow. עם תשובות חלשות מול חזקות.", kind: "concept", minutes: 40, priority: 1 },
+        { key: "sd-method", title: "שיטת העבודה בראיון System Design: מהבהרה ועד ארכיטקטורה", description: "עשרת השלבים: שאלות הבהרה, Functional ו-Non-functional Requirements, Capacity Estimation, High-level Architecture, רכיבים ו-Data Flow. עם תשובות חלשות מול חזקות.", kind: "concept", minutes: 60, priority: 1 },
         { key: "sd-defend", title: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך", description: "איך מזהים את החלק המסוכן בתכנון, מנתחים תרחישי כשל, מציגים Trade-offs ועונים כשהמראיין משנה דרישות.", kind: "concept", minutes: 35, priority: 1 },
       ],
     },
@@ -97,7 +97,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
           { kind: "lesson", label: "Queues ו-Delivery Semantics (3 יחידות)", minutes: 60, ref: "rel-queues" },
           { kind: "lesson", label: "Timeouts, Retries ו-Idempotency (3 יחידות)", minutes: 60, ref: "rel-retries" },
           { kind: "break", label: "הפסקה", minutes: 15 },
-          { kind: "lesson", label: "שיטת העבודה בראיון System Design", minutes: 35, ref: "sd-method" },
+          { kind: "lesson", label: "שיטת העבודה בראיון System Design (3 יחידות)", minutes: 60, ref: "sd-method" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "interview", label: "סימולציה: Distributed Rate Limiter", minutes: 45, ref: "guardio_rate_limiter" },
         ],
