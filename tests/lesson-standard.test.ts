@@ -7,7 +7,7 @@ import { advance, initialState, send, sendMany, worstSpan } from "../src/feature
 import { RL_WHY } from "../shared/tracks/guardio/lessons/m1/rl-why";
 
 /** Lessons already rewritten to the standard. Each one joins this list when it is rewritten. */
-const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed"];
+const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure"];
 
 describe("lessons written to the standard", () => {
   it.each(STANDARD_LESSONS)("%s passes the whole checklist", (key) => {
