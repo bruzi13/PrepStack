@@ -51,7 +51,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
       id: "m5", title: "מודול 5 · Backend System Design Interview", why: "הידע לא שווה הרבה אם לא מציגים אותו בסדר. כאן לומדים להוביל את הדיון ולהגן על החלטות.",
       lessons: [
         { key: "sd-method", title: "שיטת העבודה בראיון System Design: מהבהרה ועד ארכיטקטורה", description: "עשרת השלבים: שאלות הבהרה, Functional ו-Non-functional Requirements, Capacity Estimation, High-level Architecture, רכיבים ו-Data Flow. עם תשובות חלשות מול חזקות.", kind: "concept", minutes: 60, priority: 1 },
-        { key: "sd-defend", title: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך", description: "איך מזהים את החלק המסוכן בתכנון, מנתחים תרחישי כשל, מציגים Trade-offs ועונים כשהמראיין משנה דרישות.", kind: "concept", minutes: 35, priority: 1 },
+        { key: "sd-defend", title: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך", description: "איך מזהים את החלק המסוכן בתכנון, מנתחים תרחישי כשל, מציגים Trade-offs ועונים כשהמראיין משנה דרישות.", kind: "concept", minutes: 60, priority: 1 },
       ],
     },
     {
@@ -107,7 +107,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         items: [
           { kind: "review", label: "תרגול יומי ומחברת טעויות", minutes: 15 },
           { kind: "lesson", label: "כשלים חלקיים: Eventual Consistency, Leases ו-Observability (3 יחידות)", minutes: 60, ref: "rel-resilience" },
-          { kind: "lesson", label: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך", minutes: 30, ref: "sd-defend" },
+          { kind: "lesson", label: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך (3 יחידות)", minutes: 60, ref: "sd-defend" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "exercise", label: "תרגיל תכנון: Event Pipeline אמין (שיטה על מערכת לדוגמה, ואז 35 דקות כתיבה)", minutes: 75, ref: "rel-design" },
           { kind: "break", label: "הפסקה", minutes: 15 },
