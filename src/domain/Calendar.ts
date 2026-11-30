@@ -17,7 +17,12 @@ export class Calendar {
 
   /** The local date `days` days from today. */
   static daysFromToday(days: number): string {
-    const date = new Date();
+    return Calendar.daysFrom(new Date(), days);
+  }
+
+  /** The local date `days` days after a given moment. */
+  static daysFrom(start: Date | string, days: number): string {
+    const date = new Date(start);
     date.setDate(date.getDate() + Math.round(days));
     return Calendar.localDate(date);
   }

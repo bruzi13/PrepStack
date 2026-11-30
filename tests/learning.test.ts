@@ -21,6 +21,25 @@ const topic = (overrides: Partial<TopicRecord> = {}) => Topic.fromRecord(topicRe
 describe("SpacedRepetitionScheduler", () => {
   const scheduler = new SpacedRepetitionScheduler();
 
+  it("a regrade of the only test moves mastery to the new score and the review from the test's date", () => {
+    const tested = topic({ mastery: 56, reviews: 1, interval_days: 1, last_score: 56, status: "learning" });
+    const progress = scheduler.progressAfterRegrade(tested, { oldScore: 56, newScore: 72, laterTests: 0, testedAt: "2026-11-30T10:00:00" });
+    expect(progress.mastery).toBe(72);
+    expect(progress.lastScore).toBe(72);
+    expect(progress.reviewCount).toBe(1);
+    expect(progress.reviewIntervalDays).toBe(2);
+    expect(progress.nextReviewDate).toBe("2026-12-02");
+    expect(progress.status).toBe("done");
+  });
+
+  it("a regrade of an older test moves mastery only by the share that test still has, and keeps the schedule", () => {
+    const tested = topic({ mastery: 60, reviews: 2, interval_days: 2, next_review: "2026-12-03", last_score: 70, status: "learning" });
+    const progress = scheduler.progressAfterRegrade(tested, { oldScore: 40, newScore: 80, laterTests: 1, testedAt: "2026-11-28T10:00:00" });
+    expect(progress.mastery).toBe(82); // the first test counted fully, then 0.55 of it stayed: 60 + 0.55 × 40
+    expect(progress.lastScore).toBe(70);
+    expect(progress.nextReviewDate).toBe("2026-12-03");
+  });
+
   it("a first strong test sets mastery and a long interval", () => {
     const progress = scheduler.progressAfterTest(topic(), 90);
     expect(progress.mastery).toBe(90);

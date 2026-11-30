@@ -37,7 +37,7 @@ function AttemptCard({ item }: { item: TestHistoryItem }) {
   const [state, setState] = useState<{ busy: boolean; error: string; result?: Awaited<ReturnType<typeof study.regrade>> }>({ busy: false, error: "" });
   const regrade = async () => {
     setState({ busy: true, error: "" });
-    try { setState({ busy: false, error: "", result: await study.regrade(item.id) }); setOpen(true); } catch (failure) { setState({ busy: false, error: (failure as Error).message }); }
+    try { setState({ busy: false, error: "", result: await study.regrade(item) }); setOpen(true); } catch (failure) { setState({ busy: false, error: (failure as Error).message }); }
   };
   const score = state.result?.score ?? item.score;
   const review = state.result?.review ?? item.review;

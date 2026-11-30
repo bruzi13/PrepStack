@@ -46,17 +46,30 @@ export class StudyService {
   async testHistory(userId: string): Promise<TestHistoryItem[]> {
     const [attempts, topics] = await Promise.all([this.lessons.listAttempts(userId), this.topics.listForUser(userId)]);
     const titles = new Map(topics.map((topic) => [topic.id, topic.title]));
-    return attempts.map((attempt) => ({
+    // Attempts come newest first: the tests of the same topic before this one in the list came after it.
+    const seenPerTopic = new Map<string, number>();
+    return attempts.map((attempt) => {
+      const laterTests = attempt.topic_id ? seenPerTopic.get(attempt.topic_id) ?? 0 : 0;
+      if (attempt.topic_id) seenPerTopic.set(attempt.topic_id, laterTests + 1);
+      return {
       id: attempt.id, createdAt: attempt.created_at, kind: attempt.kind, score: attempt.score, review: attempt.review,
       topicId: attempt.topic_id, topicTitle: attempt.topic_id ? titles.get(attempt.topic_id) ?? "" : "",
       previousScore: attempt.review?.previous_score,
       canRegrade: attempt.kind !== "code" && !gradedWithLevels(attempt.review),
-    }));
+      laterTests,
+    }; });
   }
 
   /** Grade a submitted test again with the current grader (content/GRADER-SPEC.md). */
-  regrade(attemptId: string) {
-    return this.ai.runJob("regrade", { attemptId });
+  async regrade(item: TestHistoryItem) {
+    const result = await this.ai.runJob("regrade", { attemptId: item.id });
+    // The topic's mastery and next review follow the new score (they were set from the old one).
+    const topic = item.topicId && result.score !== result.previousScore ? await this.topics.findById(item.topicId) : null;
+    if (topic) {
+      const change = { oldScore: result.previousScore, newScore: result.score, laterTests: item.laterTests, testedAt: item.createdAt };
+      await this.topics.saveProgress(topic, this.scheduler.progressAfterRegrade(topic, change));
+    }
+    return result;
   }
 
   findTopic(topicId: string): Promise<Topic | null> {
@@ -138,6 +151,8 @@ export class StudyService {
 export interface TestHistoryItem {
   id: string; createdAt: string; kind: string; score: number; review: AttemptRecord["review"];
   topicId: string | null; topicTitle: string; previousScore?: number; canRegrade: boolean;
+  /** How many tests of the same topic came after this one. */
+  laterTests: number;
 }
 
 /** Reviews from the current grader carry a level per criterion; older ones do not. */
