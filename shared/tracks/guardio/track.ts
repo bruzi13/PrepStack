@@ -32,7 +32,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
     {
       id: "m3", title: "מודול 3 · Distributed Systems & Reliability", why: "מערכת אבטחה מעבדת זרם אירועים שלא נגמר. צריך לדעת מה קורה כש-Worker נופל באמצע.",
       lessons: [
-        { key: "rel-queues", title: "Queues ו-Event-driven: Workers, Consumer Groups ו-Delivery Semantics", description: "Sync מול Async, SQS/Kafka/RabbitMQ, Consumer Groups, At Most/At Least/Exactly Once וההסתייגויות, Dead Letter Queues.", kind: "concept", minutes: 50, priority: 1 },
+        { key: "rel-queues", title: "Queues ו-Event-driven: Workers, Consumer Groups ו-Delivery Semantics", description: "Sync מול Async, SQS/Kafka/RabbitMQ, Consumer Groups, At Most/At Least/Exactly Once וההסתייגויות, Dead Letter Queues.", kind: "concept", minutes: 60, priority: 1 },
         { key: "rel-retries", title: "Retries, Backoff, Jitter, Timeouts ו-Idempotency", description: "איך מנסים שוב בלי להפיל את המערכת, איך בוחרים Timeout, ואיך מוודאים שעיבוד כפול לא גורם נזק.", kind: "concept", minutes: 45, priority: 1 },
         { key: "rel-resilience", title: "Circuit Breakers, Bulkheads ו-Partial Failures", description: "בידוד כשלים, Eventual Consistency, תיאום מבוזר (Leases, Fencing) ו-Observability: Metrics, Tracing, Logging.", kind: "concept", minutes: 45, priority: 2 },
         { key: "rel-design", title: "תרגיל: Event Pipeline אמין למיליוני אירועים ביום", description: "Pipeline שמעבד אירועי אבטחה, שורד נפילות של Workers ולא מאבד ולא מכפיל תוצאות.", kind: "practical", minutes: 40, priority: 1 },
@@ -94,7 +94,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         date: "2026-12-02", title: "יום 3 · Reliability", goal: "בסוף היום: לתכנן Pipeline שלא מאבד אירועים, להסביר למה Exactly Once הוא בעיקר Idempotency, ולעבור סימולציה מלאה.",
         items: [
           { kind: "review", label: "תרגול יומי ומחברת טעויות", minutes: 15 },
-          { kind: "lesson", label: "Queues ו-Delivery Semantics", minutes: 45, ref: "rel-queues" },
+          { kind: "lesson", label: "Queues ו-Delivery Semantics (3 יחידות)", minutes: 60, ref: "rel-queues" },
           { kind: "lesson", label: "Retries, Backoff, Jitter ו-Idempotency", minutes: 40, ref: "rel-retries" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "lesson", label: "שיטת העבודה בראיון System Design", minutes: 35, ref: "sd-method" },
