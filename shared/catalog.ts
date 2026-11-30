@@ -19,6 +19,16 @@ export const TEST_FOR_KIND: Record<TopicKind, TestType> = {
   behavioral: "practical",
 };
 
+/** Coding exercises are opt-in: asked before the plan is built. Without a "yes" a coding topic is practised as a
+ *  written implementation exercise instead of a LeetCode-style test, and the plan leans on design. */
+export const wantsCodingPractice = (answers: { coding_practice?: string } | null | undefined) => answers?.coding_practice === "yes";
+
+/** The test a topic gets for this learner. */
+export function testTypeFor(kind: TopicKind, codingPractice: boolean): TestType {
+  const type = TEST_FOR_KIND[kind];
+  return type === "code" && !codingPractice ? "practical" : type;
+}
+
 export const TEST_LABEL: Record<TestType, string> = {
   quiz: "מבחן ידע",
   code: "מבחן קוד (בסגנון LeetCode)",

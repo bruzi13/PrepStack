@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 import { inRollout, levelBand, pickTest, PROMPT_VERSION, TESTS_INITIAL, type LevelBand } from "../../../shared/lessonKeys";
 import { authoredLesson } from "../../../shared/tracks/authored";
+import { wantsCodingPractice } from "../../../shared/catalog";
 import { parseAuthoredKey } from "../../../shared/tracks/types";
 import { UserError } from "../_core/errors";
 import { log } from "../_core/context";
@@ -47,7 +48,10 @@ export class LessonService {
 
     const usesSharedCache = !!topic.topic_key && inRollout(userId, await this.store.cachePercent());
     const catalog = usesSharedCache ? await this.store.catalog(topic.topic_key!) : null;
-    if (!catalog) {
+    // The shared test bank of a coding topic holds coding tests; a learner who opted out gets a personal lesson,
+    // whose test is a written implementation exercise instead.
+    const optedOutOfCode = topic.kind === "coding" && !wantsCodingPractice(learner.answers as { coding_practice?: string });
+    if (!catalog || optedOutOfCode) {
       const content = await this.generator.personal(topic, args.format, learnerBrief(learner), isReview, weakPoints);
       return { lesson: await this.store.insertLesson({ ...lessonFields, content }), source: "personal" };
     }

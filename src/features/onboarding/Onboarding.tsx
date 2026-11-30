@@ -14,6 +14,7 @@ const OCCUPATIONS: [key: string, label: string][] = [
   ["adjacent", "QA / DevOps / Data / IT שרוצה להתקדם או לעבור תחום"], ["switcher", "מסב/ה מקצוע מתחום אחר"], ["manager", "מנהל/ת או ראש צוות"],
 ];
 const INTERVIEW_LANGUAGES: [key: string, label: string][] = [["he", "עברית"], ["en", "אנגלית"], ["both", "גם וגם"]];
+export const CODING_PRACTICE: [key: "no" | "yes", label: string][] = [["no", "בעיקר תכנון ודיזיין"], ["yes", "גם תרגילי כתיבת קוד"]];
 const DONT_KNOW = -1;
 
 type Phase = "questionnaire" | "loadingPlacement" | "placement" | "buildingPlan";
@@ -147,6 +148,9 @@ function QuestionnaireStepView({ step, answers, update, displayName, setDisplayN
       <label>כמה שעות בשבוע תוכלו להשקיע? <b>{answers.hours_per_week}</b><input type="range" min={1} max={20} value={answers.hours_per_week ?? 5} onChange={(event) => update({ hours_per_week: Number(event.target.value) })} /></label>
       <p className="q-label">באיזו שפה תתראיינו?</p>
       <div className="seg">{INTERVIEW_LANGUAGES.map(([key, label]) => <button key={key} className={answers.interview_lang === key ? "on" : ""} onClick={() => update({ interview_lang: key })}>{label}</button>)}</div>
+      <p className="q-label">לשלב בתוכנית תרגילי כתיבת קוד על מה שלומדים?</p>
+      <div className="seg">{CODING_PRACTICE.map(([key, label]) => <button key={key} className={(answers.coding_practice ?? "no") === key ? "on" : ""} onClick={() => update({ coding_practice: key })}>{label}</button>)}</div>
+      <small className="muted">בלי תרגילי קוד, כל נושא נבדק בהסבר ובתרגיל תכנון כתוב. אפשר לשנות בהגדרות.</small>
     </>;
   }
 }

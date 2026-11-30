@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { askJson, CHAT_MODEL, research, S } from "./claude";
-import { AI_TRACK_SPINE, formatById, interviewById, TEST_FOR_KIND, type TopicKind } from "../../../shared/catalog";
+import { AI_TRACK_SPINE, formatById, interviewById, TEST_FOR_KIND, testTypeFor, wantsCodingPractice, type TopicKind } from "../../../shared/catalog";
 import { FEEDBACK_STANDARD_PROMPT, LESSON_STANDARD_PROMPT } from "../../../shared/lessonStandard";
 
 /** Loosely typed JSON (profiles, model output); validated with zod where it is stored. */
@@ -108,7 +108,7 @@ How to personalise:
 - priority: 1 = must know for the interview, 2 = important, 3 = nice to have.
 - About a quarter of the topics, in their own module(s), go beyond the interview to what makes someone exceptional in the role (the role map's "excellence" list): production judgment, depth that most candidates lack, the habits of top performers. Make them concrete and learnable, like the other topics.
 - market_notes: 3-5 short notes on what the market expects now and what changed recently, from the role map's trends.
-${KIND_GUIDE} Use a healthy mix of kinds; for an engineer role at least a quarter should be "coding" or "design".
+${KIND_GUIDE} Use a healthy mix of kinds; ${wantsCodingPractice(profile) ? 'for an engineer role at least a quarter should be "coding" or "design".' : 'this learner chose NOT to do coding exercises: never use kind "coding" (an implementation skill becomes "practical", a written task), and for an engineer role at least a quarter should be "design".'}
 
 Learner profile:
 ${profileText(profile)}
@@ -127,6 +127,10 @@ ${JSON.stringify(map.data)}`,
       })),
     }),
   });
+  // The prompt asks for no "coding" topics when the learner opted out; this makes sure of it.
+  if (!wantsCodingPractice(profile)) {
+    for (const planModule of (draft.modules ?? []) as LooseJson[]) for (const topic of (planModule.topics ?? []) as LooseJson[]) if (topic.kind === "coding") topic.kind = "practical";
+  }
   const mapData = map.data as LooseJson;
   return { ...draft, role_key: roleKey, sources: map.sources, map_refreshed_at: map.refreshed_at, trends: mapData.trends ?? [], interview_format_notes: mapData.interview_format_notes ?? [], excellence: mapData.excellence ?? [] };
 }
@@ -220,7 +224,8 @@ Module: ${topic.module ?? ""} · Kind: ${kind}
 ${opts.learner ? `Learner: ${profileText(opts.learner)}` : `Learner level: ${opts.band ?? "mid"} (this lesson is shared by every learner at this level, so do not assume a particular stack or employer)`}
 ${opts.mastery != null ? `Current mastery of this topic: ${Math.round(opts.mastery)}/100.` : ""}${opts.review ? " This is a REVIEW session: a compact refresher (about half the usual length) that attacks the usual weak points, and a NEW test different from before." : ""}
 ${opts.weak_points?.length ? `Weak points seen in their previous attempt: ${JSON.stringify(opts.weak_points)}` : ""}`;
-  return { kind, testType: TEST_FOR_KIND[kind], about };
+  // Shared (cached) lessons keep the kind's test; a learner who opted out of coding never reaches them for a coding topic.
+  return { kind, testType: opts.learner ? testTypeFor(kind, wantsCodingPractice(opts.learner)) : TEST_FOR_KIND[kind], about };
 }
 
 /** The teaching part of a lesson (no test). */

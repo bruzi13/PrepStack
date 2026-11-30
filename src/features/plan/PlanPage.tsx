@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLearner, useServices } from "@/app/AppContext";
+import { wantsCodingPractice } from "@shared/catalog";
 import { useAsyncData } from "@/app/useAsyncData";
 import type { GeneratedTrack, Track } from "@/domain/records";
 import type { StudyPlan } from "@/domain/StudyPlan";
@@ -90,6 +91,7 @@ function PlanOverview({ plan }: { plan: StudyPlan }) {
 }
 
 function ModuleSection({ name, topics }: { name: string; topics: Topic[] }) {
+  const codingPractice = wantsCodingPractice(useLearner().profile.answers);
   return (
     <section className="card">
       <h3>{name}</h3>
@@ -100,7 +102,7 @@ function ModuleSection({ name, topics }: { name: string; topics: Topic[] }) {
             {topic.isHighPriority && <span className="pill hot">עדיפות גבוהה</span>}
             {topic.isDueForReview() && <span className="pill warn">לחזרה</span>}
             <small className="muted">{topic.description}</small>
-            <small className="muted">{topic.kindLabel} · {topic.testLabel} · {topic.estimatedMinutes} דק׳</small>
+            <small className="muted">{topic.kindLabel} · {topic.testLabelFor(codingPractice)} · {topic.estimatedMinutes} דק׳</small>
           </div>
           <div className="topic-side">
             <span className={`pill ${topic.masteryLevel.tone}`}>{topic.masteryLevel.label}</span>

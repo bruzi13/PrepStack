@@ -17,6 +17,8 @@ export interface OnboardingAnswers {
   occupation?: string; level?: string; role?: string; role_title?: string;
   years?: string; stack?: string; improve?: string[]; improve_note?: string;
   interview_date?: string; hours_per_week?: number; interview_lang?: string;
+  /** "yes" = include coding exercises; anything else = mainly design and written practice. */
+  coding_practice?: "yes" | "no";
   new_stack?: string; target_level?: string; self?: Record<string, number>; diagnostic?: Record<string, number>; onboarded?: boolean;
 }
 

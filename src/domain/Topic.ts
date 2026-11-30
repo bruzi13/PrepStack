@@ -1,5 +1,5 @@
 // A topic in a learner's plan, with its spaced-repetition progress.
-import { KIND_LABEL, TEST_FOR_KIND, TEST_LABEL, type TestType, type TopicKind } from "@shared/catalog";
+import { KIND_LABEL, TEST_FOR_KIND, TEST_LABEL, testTypeFor, type TestType, type TopicKind } from "@shared/catalog";
 import { isAuthoredKey } from "@shared/tracks/types";
 import { Calendar } from "./Calendar";
 import { MasteryLevel } from "./MasteryLevel";
@@ -50,6 +50,8 @@ export class Topic {
   get testType(): TestType { return TEST_FOR_KIND[this.kind]; }
   get kindLabel(): string { return KIND_LABEL[this.kind]; }
   get testLabel(): string { return TEST_LABEL[this.testType]; }
+  /** The test this learner will get: without coding practice, a coding topic is tested by a written exercise. */
+  testLabelFor(codingPractice: boolean): string { return TEST_LABEL[testTypeFor(this.kind, codingPractice)]; }
   get masteryLevel(): MasteryLevel { return MasteryLevel.of(this.mastery, this.reviewCount); }
   /** Priority 1 counts three times as much as priority 3 towards interview readiness. */
   get importanceWeight(): number { return 4 - this.priority; }

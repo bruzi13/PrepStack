@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { formatById } from "@shared/catalog";
 import { useLearner, useServices } from "@/app/AppContext";
+import { wantsCodingPractice } from "@shared/catalog";
 import { useAsyncData } from "@/app/useAsyncData";
 import { Calendar } from "@/domain/Calendar";
 import type { ProgressReport } from "@/domain/ProgressReport";
@@ -49,6 +50,7 @@ export default function Dashboard() {
 
 function NextStepCard({ report }: { report: ProgressReport }) {
   const due = report.dueForReview, next = report.nextToStudy, first = report.firstStep;
+  const codingPractice = wantsCodingPractice(useLearner().profile.answers);
   const headline = due.length && next
     ? `${due.length} ${plural(due.length, "חזרה", "חזרות")}, ואז ${next.title}`
     : due.length ? `${due.length} ${plural(due.length, "חזרה ממתינה", "חזרות ממתינות")}` : next?.title;
@@ -58,7 +60,7 @@ function NextStepCard({ report }: { report: ProgressReport }) {
         {first ? <>
           <span className="next-label">הצעד הבא{next && !due.length ? ` · כ-${next.estimatedMinutes} דקות` : ""}</span>
           <h2 id="next-step-heading">{headline}</h2>
-          {next && <p className="next-meta">{next.kindLabel} · מבחן: {next.testLabel}</p>}
+          {next && <p className="next-meta">{next.kindLabel} · מבחן: {next.testLabelFor(codingPractice)}</p>}
           <div className="row">
             <Link className="btn primary big" to={`/lesson/${first.id}`}>{due.length ? "להתחיל בחזרות" : "להתחיל שיעור"}</Link>
             {due.length > 0 && next && <Link className="btn big" to={`/lesson/${next.id}`}>ישר לשיעור</Link>}
