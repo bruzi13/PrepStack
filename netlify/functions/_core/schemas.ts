@@ -66,9 +66,13 @@ export const LessonBody = z.object({
 
 export const LessonTest = z.object({ type: z.enum(["quiz", "code", "architecture", "practical"]) }).passthrough();
 
+const Severity = z.enum(["critical", "major", "minor"]);
+/** The grader's feedback (lesson standard, part D): right, wrong, the learner's answer improved, and a model answer. */
 export const Review = z.object({
-  score: z.number().min(0).max(100), verdict: z.string(), strengths: z.array(z.string()),
-  issues: z.array(z.object({ severity: z.enum(["critical", "major", "minor"]), point: z.string(), fix: z.string() })),
+  score: z.number().min(0).max(100), verdict: z.string(),
+  right: z.array(z.object({ quote: z.string(), why: z.string() })),
+  wrong: z.array(z.object({ severity: Severity, quote: z.string(), problem: z.string(), why_it_matters: z.string(), fix: z.string() })),
+  improved_answer: z.string(),
   dimensions: z.array(z.object({ name: z.string(), score: z.number(), comment: z.string() })), model_answer: z.string(), next_steps: z.array(z.string()),
 }).passthrough();
 

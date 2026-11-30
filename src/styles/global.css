@@ -436,3 +436,36 @@ td.num { text-align: end; }
 }
 .guardio .track-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .guardio .track-tabs a { white-space: nowrap; padding: 0 12px; }
+
+/* ---------- interactive lesson blocks (lesson standard 2b) ---------- */
+.predict { border-inline-start: 3px solid var(--accent-line); }
+.bug { border-inline-start: 3px solid var(--bad-ink); }
+.options.code-lines .option { text-align: left; direction: ltr; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86rem; }
+.options .option.wrong { text-decoration: line-through; opacity: .75; }
+.steps h4 { margin-bottom: 4px; }
+.explain-yourself textarea { width: 100%; }
+.ideas { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.row.wrap { flex-wrap: wrap; }
+.simulator { display: flex; flex-direction: column; gap: 12px; }
+.sim-state { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.sim-state > div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.sim-state b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.sim-alert { border-color: var(--bad-ink) !important; background: var(--bad-bg); }
+.sim-log { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; }
+.sim-req { font-size: .8rem; padding: 3px 8px; border-radius: 999px; }
+.sim-req.ok { background: var(--good-bg); color: var(--good-ink); }
+.sim-req.no { background: var(--bad-bg); color: var(--bad-ink); }
+
+/* ---------- feedback after a test (lesson standard D) ---------- */
+.review .fb-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.review .fb-quote { border-inline-start: 3px solid var(--line-strong, var(--line)); padding-inline-start: 8px; color: var(--muted); font-style: italic; margin-bottom: 4px; }
+.review .fb-item.right { border-inline-start: 3px solid var(--good-ink); }
+.review .fb-item.wrong { border-inline-start: 3px solid var(--bad-ink); }
+.review .fb-label { font-weight: 600; }
+.quiz-review .q { border-top: 1px solid var(--line); padding: 10px 0; }
+.quiz-review .q:first-child { border-top: 0; }
+
+/* Units of a long lesson, and the two written parts of a quiz review. */
+.unit-break { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 28px 0 12px; padding-top: 16px; border-top: 2px dashed var(--line); text-align: center; }
+.unit-break span { font-weight: 700; font-size: 1.05rem; }
+.review-part { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }

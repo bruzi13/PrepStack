@@ -6,7 +6,7 @@ import { FORMATS, TEST_LABEL, type FormatId } from "@shared/catalog";
 import { useServices } from "@/app/AppContext";
 import type { TestKind } from "@/ai/AiEngine";
 import type { Lesson } from "@/domain/Lesson";
-import type { TestOutcome } from "@/domain/records";
+import type { QuizQuestion, TestOutcome } from "@/domain/records";
 import type { Topic } from "@/domain/Topic";
 import type { LessonRequest } from "@/services/StudyService";
 import { CodeLab } from "@/components/CodeLab";
@@ -33,6 +33,7 @@ export default function LessonPage() {
   const [outcome, setOutcome] = useState<TestOutcome | null>(null);
   const [nextTopic, setNextTopic] = useState<Topic | null>(null);
   const [isReview, setIsReview] = useState(false);
+  const [quizAnswers, setQuizAnswers] = useState<number[] | null>(null);
   const lessonStartedAt = useRef(Date.now());
 
   function beginLearning(ready: Lesson) {
@@ -129,7 +130,7 @@ export default function LessonPage() {
         {stage === "grading" && <Loading label="בודק…" />}
         <div style={{ display: stage === "grading" ? "none" : undefined }}>
           <button className="link" onClick={() => setStage("learning")}>→ לשיעור</button>
-          {test.type === "quiz" && <QuizTest test={test} onSubmit={(answers, openAnswer) => submitTest("quiz", { answers, open: openAnswer })} />}
+          {test.type === "quiz" && <QuizTest test={test} onSubmit={(answers, openAnswer, exercise) => { setQuizAnswers(answers); void submitTest("quiz", { answers, open: openAnswer, exercise }); }} />}
           {test.type === "code" && <CodeLab test={test.code} busy={false} onSubmit={(submission) => submitTest("code", { ...submission })} />}
           {test.type === "architecture" && <ArchitectureTestView test={test.architecture} onSubmit={(canvas) => submitTest("architecture", { ...canvas })} />}
           {test.type === "practical" && <PracticalTestView test={test.practical} onSubmit={(answer) => submitTest("practical", { answer })} />}
@@ -141,6 +142,7 @@ export default function LessonPage() {
           <GradingReviewView review={outcome.review} score={outcome.score} extra={outcome.extra && <small className="muted">{outcome.extra}</small>} />
           <p className="muted">שליטה: {Math.round(topic.mastery)}{topic.nextReviewDate ? ` · חזרה הבאה ${topic.nextReviewDate}` : ""}</p>
         </div>
+        {test.type === "quiz" && quizAnswers && <QuizReview quiz={test.quiz} answers={quizAnswers} />}
         <LessonFeedbackForm lesson={lesson} />
         <div className="row">
           {nextTopic && <Link className="btn primary" to={`/lesson/${nextTopic.id}`}>לשיעור הבא: {nextTopic.title}</Link>}
@@ -148,6 +150,28 @@ export default function LessonPage() {
         </div>
       </>}
     </div>
+  );
+}
+
+/** Each multiple-choice question after the test: your pick, the right one, and why. */
+function QuizReview({ quiz, answers }: { quiz: QuizQuestion[]; answers: number[] }) {
+  if (!quiz.length) return null;
+  const correct = quiz.filter((question, index) => answers[index] === question.answer).length;
+  return (
+    <details className="card quiz-review" open={correct < quiz.length}>
+      <summary><b>השאלות האמריקאיות: {correct} מתוך {quiz.length}</b></summary>
+      {quiz.map((question, index) => {
+        const picked = answers[index], right = picked === question.answer;
+        return (
+          <div className="q" key={index}>
+            <p><b>{right ? "✓" : "✗"} {question.question}</b></p>
+            {!right && <p className="muted">בחרת: {picked === undefined || picked < 0 ? "לא ענית" : question.options[picked]}</p>}
+            <p>התשובה הנכונה: {question.options[question.answer]}</p>
+            {question.explain && <p className="muted">{question.explain}</p>}
+          </div>
+        );
+      })}
+    </details>
   );
 }
 

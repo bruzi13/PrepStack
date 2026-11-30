@@ -8,14 +8,17 @@ import { Markdown } from "@/components/ui";
 const MIN_DESIGN_COMPONENTS = 2;
 const MIN_PRACTICAL_ANSWER_LENGTH = 20;
 
-export function QuizTest({ test, onSubmit }: { test: LessonTest; onSubmit: (answers: number[], openAnswer: string) => void }) {
+export function QuizTest({ test, onSubmit }: { test: LessonTest; onSubmit: (answers: number[], openAnswer: string, exercise: string) => void }) {
   const [answers, setAnswers] = useState<number[]>(() => test.quiz.map(() => -1));
   const [openAnswer, setOpenAnswer] = useState("");
+  const [exercise, setExercise] = useState("");
+  const hasExercise = Boolean(test.practical?.task);
   const allAnswered = answers.every((answer) => answer >= 0);
   const choose = (questionIndex: number, optionIndex: number) =>
-    setAnswers(answers.map((answer, index) => (index === questionIndex ? optionIndex : answer)));
+    setAnswers((current) => current.map((answer, index) => (index === questionIndex ? optionIndex : answer)));
   return (
     <div>
+      {hasExercise && <p className="muted">שלושה חלקים: שאלות אמריקאיות (20%), הסבר במילים שלך (40%) ותרגיל יישום (40%).</p>}
       {test.quiz.map((question, questionIndex) => (
         <div key={questionIndex} className="card">
           <p className="q-title">{questionIndex + 1}. {question.question}</p>
@@ -25,10 +28,18 @@ export function QuizTest({ test, onSubmit }: { test: LessonTest; onSubmit: (answ
         </div>
       ))}
       {test.open_question && <div className="card">
-        <p className="q-title">שאלה פתוחה: {test.open_question}</p>
-        <textarea dir="auto" rows={6} value={openAnswer} onChange={(event) => setOpenAnswer(event.target.value)} placeholder="התשובה שלך…" />
+        <p className="q-title">{hasExercise ? "חלק ב, " : ""}הסבר במילים שלך{hasExercise ? " (40%)" : ""}</p>
+        <Markdown>{test.open_question}</Markdown>
+        <p className="muted">ענה כמו למראיין: מה קורה, למה, ומה המחיר. מונחים בלי הסבר לא מקבלים ניקוד.</p>
+        <textarea dir="auto" rows={8} value={openAnswer} onChange={(event) => setOpenAnswer(event.target.value)} placeholder="התשובה שלך…" />
       </div>}
-      <button className="btn primary big" disabled={!allAnswered} onClick={() => onSubmit(answers, openAnswer)}>הגשה</button>
+      {hasExercise && <div className="card">
+        <p className="q-title">חלק ג, תרגיל יישום (40%)</p>
+        <Markdown>{test.practical.task}</Markdown>
+        {test.practical.deliverable && <p className="muted">מה להגיש: {test.practical.deliverable}</p>}
+        <textarea dir="auto" rows={12} value={exercise} onChange={(event) => setExercise(event.target.value)} placeholder="התכנון או הפתרון שלך…" />
+      </div>}
+      <button className="btn primary big" disabled={!allAnswered} onClick={() => onSubmit(answers, openAnswer, exercise)}>הגשה</button>
     </div>
   );
 }

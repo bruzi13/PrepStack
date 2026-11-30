@@ -96,11 +96,29 @@ export interface FormatPrior { format: string; topic_kind: string; n: number; av
 
 /* ---------------- AI engine JSON ---------------- */
 
+/**
+ * Lesson blocks. The interactive ones (lesson standard, part 2b):
+ * - "check": multiple choice; a wrong pick shows that option's hint (hints[i]) and the learner tries again.
+ * - "predict": the same shape, asked BEFORE the explanation; any pick reveals the answer and why.
+ * - "steps": a diagram or story advanced one stage at a time (stages).
+ * - "bug": code or config lines in options; the learner picks the broken line (answer), with hints per wrong line.
+ * - "explain": the learner writes an explanation (question), then compares it with the ideas it should hold and a model (md).
+ * - "sim": an interactive simulator from the registry (sim = its id), with a task in md.
+ */
 export interface LessonBlock {
-  type: "text" | "example" | "diagram" | "check" | "scenario" | "flashcards";
+  type: "text" | "example" | "diagram" | "check" | "scenario" | "flashcards" | "predict" | "steps" | "bug" | "explain" | "sim" | "unit";
   title: string; md: string; mermaid: string; question: string; options: string[]; answer: number; explain: string;
   steps: ScenarioStep[];
   cards: { q: string; a: string }[];
+  /** Per option: why that option is wrong (empty for the right one). */
+  hints?: string[];
+  stages?: { title: string; md: string; mermaid?: string }[];
+  /** "explain": the ideas a good explanation holds, for the learner's self-check. */
+  ideas?: string[];
+  /** "sim": which simulator. */
+  sim?: string;
+  /** Written lessons: which part of the lesson standard this block belongs to (not shown; the checker reads it). */
+  section?: string;
 }
 export interface ScenarioStep { situation: string; choices: { label: string; outcome: string; good: boolean }[] }
 export interface QuizQuestion { question: string; options: string[]; answer: number; explain: string }
@@ -119,12 +137,24 @@ export interface LessonContent {
   title: string; intro: string; blocks: LessonBlock[]; takeaways: string[]; interview_tips: string[]; test: LessonTest;
   /** Written in advance as part of an authored track (shared/tracks), not generated for this learner. */
   authored?: boolean;
+  /** The lesson standard version it was written to (shared/lessonStandard.ts); absent = before the standard. */
+  standard?: number;
 }
 
+/** The feedback after a test (lesson standard, part D). Older reviews have only strengths and issues. */
 export interface GradingReview {
-  score: number; verdict: string; strengths: string[];
-  issues: { severity: "critical" | "major" | "minor"; point: string; fix: string }[];
+  score: number; verdict: string;
+  /** What the learner got right, each with a quote from their answer and why it is right. */
+  right?: { quote: string; why: string }[];
+  /** What was wrong or missing: the quote (or "not mentioned"), the problem, why it matters, and the fix. */
+  wrong?: { severity: "critical" | "major" | "minor"; quote: string; problem: string; why_it_matters: string; fix: string }[];
+  /** The learner's own answer rewritten with the fixes; changed or added parts in **bold**. */
+  improved_answer?: string;
+  strengths?: string[];
+  issues?: { severity: "critical" | "major" | "minor"; point: string; fix: string }[];
   dimensions: { name: string; score: number; comment: string }[]; model_answer: string; next_steps: string[];
+  /** Quiz tests with an application exercise: the open answer's review is the main one, this is the exercise's. */
+  exercise?: GradingReview;
 }
 export interface TestOutcome { score: number; review: GradingReview | null; extra?: string }
 

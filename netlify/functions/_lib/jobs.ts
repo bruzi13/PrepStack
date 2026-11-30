@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { askJson, CHAT_MODEL, research, S } from "./claude";
 import { AI_TRACK_SPINE, formatById, interviewById, TEST_FOR_KIND, type TopicKind } from "../../../shared/catalog";
+import { FEEDBACK_STANDARD_PROMPT, LESSON_STANDARD_PROMPT } from "../../../shared/lessonStandard";
 
 /** Loosely typed JSON (profiles, model output); validated with zod where it is stored. */
 type LooseJson = Record<string, any>;
@@ -234,6 +235,8 @@ ${about}
 Teaching format: "${teachingFormat.id}". ${teachingFormat.guide}
 This format was chosen for this learner because it is what has worked for them, so follow it faithfully; do not blend in the other styles.
 
+${LESSON_STANDARD_PROMPT}
+
 Lesson rules:
 - Aim for 15-25 minutes of real learning, pitched at the learner's level and their stack. Go to the depth an interviewer for their target role would probe.
 - Block types: "text" (Markdown explanation), "example" (Markdown worked example, code in fenced blocks with a language tag), "diagram" (Mermaid source in "mermaid": use only simple flowchart or sequenceDiagram syntax, quote every label that has spaces or punctuation with double quotes, English labels), "check" (one multiple-choice question in the middle of the lesson), "scenario" (branching simulation), "flashcards".
@@ -280,12 +283,19 @@ export async function lessonForLearner(topic: LessonTopic, format: string, learn
 /* ---------------- grading ---------------- */
 const REVIEW_SCHEMA = S.obj({
   score: S.int("0-100"),
-  verdict: S.str("one honest sentence"),
-  strengths: S.arr(S.str()),
-  issues: S.arr(S.obj({ severity: S.enm(["critical", "major", "minor"]), point: S.str(), fix: S.str() })),
+  verdict: S.str("one honest sentence: would it pass a real interview, and the single most important thing missing"),
+  right: S.arr(S.obj({ quote: S.str("a short quote of the learner's own words"), why: S.str("why this is right") })),
+  wrong: S.arr(S.obj({
+    severity: S.enm(["critical", "major", "minor"]),
+    quote: S.str("the learner's words, or לא הוזכר when it is missing"),
+    problem: S.str("what is wrong or missing"),
+    why_it_matters: S.str("what would happen in the system, or what an interviewer would conclude"),
+    fix: S.str("the concrete fix"),
+  })),
+  improved_answer: S.str("Markdown: the learner's OWN answer rewritten with the fixes, their structure and words kept, changed or added parts in **bold**"),
   dimensions: S.arr(S.obj({ name: S.str(), score: S.int("0-100"), comment: S.str() })),
-  model_answer: S.str("Markdown: what a strong answer looks like, briefly"),
-  next_steps: S.arr(S.str(), "1-3 specific things to practise next"),
+  model_answer: S.str("Markdown: a complete strong answer, for comparison"),
+  next_steps: S.arr(S.str(), "1-3 concrete things to practise, naming the lesson section to revisit"),
 });
 
 export async function grade(input: LooseJson) {
@@ -299,7 +309,8 @@ export async function grade(input: LooseJson) {
   return askJson({
     system: BASE,
     effort: "medium",
-    user: `Grade this end-of-lesson test submission. Be fair and exact: the learner relies on this score to know whether they are ready for a real interview, so do not inflate it. 85+ means it would pass a real interview at their target level. Every issue needs a concrete fix.
+    user: `Grade this end-of-lesson test submission. Be fair and exact: the learner relies on this score to know whether they are ready for a real interview, so do not inflate it.
+${FEEDBACK_STANDARD_PROMPT}
 ${gradingGuide[kind] ?? gradingGuide.practical}
 
 Topic: ${input.topic?.title}

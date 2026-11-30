@@ -1,7 +1,7 @@
 // How a lesson is looked up in the shared cache. Pure functions, shared by the server and the tests.
 
 /** Bump when the lesson or test prompt or schema changes: old templates keep serving until new ones exist. */
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2; // 2: lessons follow the lesson standard (shared/lessonStandard.ts)
 
 export type LevelBand = "junior" | "mid" | "senior";
 

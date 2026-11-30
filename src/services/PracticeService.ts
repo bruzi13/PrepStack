@@ -62,7 +62,12 @@ export class PracticeService {
         });
       });
     }
-    for (const issue of outcome.review?.issues ?? []) {
+    for (const item of [...(outcome.review?.wrong ?? []), ...(outcome.review?.exercise?.wrong ?? [])]) {
+      if (!NOTEBOOK_SEVERITIES.has(item.severity)) continue;
+      entries.push({ topicId: topic.id, topicTitle: topic.title, source: "review", kind: "recall", prompt: item.problem, answer: item.fix, explanation: item.why_it_matters });
+    }
+    // Reviews written before the feedback standard.
+    for (const issue of outcome.review?.wrong ? [] : outcome.review?.issues ?? []) {
       if (!NOTEBOOK_SEVERITIES.has(issue.severity)) continue;
       entries.push({ topicId: topic.id, topicTitle: topic.title, source: "review", kind: "recall", prompt: issue.point, answer: issue.fix, explanation: "" });
     }

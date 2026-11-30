@@ -135,11 +135,14 @@ export function sampleLesson(topicTitle: string, kind: TopicKind, format: string
 export function sampleReview(score: number): GradingReview {
   return {
     score, verdict: "תשובה סבירה עם מקום לשיפור (ביקורת לדוגמה של מצב ההדגמה).",
-    strengths: ["מבנה ברור", "התייחסות לדרישה המרכזית"],
-    issues: [
-      { severity: "major", point: "אין התייחסות לכשל של רכיב מרכזי", fix: "הוסיפו replica ותארו מה קורה כשה-primary נופל." },
-      { severity: "minor", point: "חסר הסבר לבחירת ה-data store", fix: "נמקו לפי דפוס הגישה לנתונים." },
+    right: [
+      { quote: "קודם הייתי שואל מה מגינים עליו", why: "פתיחה מהמטרה מראה שאתה מבין שההחלטות נגזרות מהדרישות." },
     ],
+    wrong: [
+      { severity: "major", quote: "לא הוזכר", problem: "אין התייחסות לכשל של רכיב מרכזי", why_it_matters: "מראיין ישאל מה קורה כשהוא נופל, ותשובה בלי תוכנית נשמעת כמו מי שלא הפעיל מערכת בפרודקשן.", fix: "הוסף העתק ותאר מה קורה כשהשרת הראשי נופל." },
+      { severity: "minor", quote: "נשתמש ב-Redis", problem: "חסר הסבר לבחירה", why_it_matters: "שם של טכנולוגיה בלי סיבה לא מראה הבנה.", fix: "נמק לפי דפוס הגישה: קריאה וכתיבה לפי מפתח, מהר מאוד." },
+    ],
+    improved_answer: "קודם הייתי שואל מה מגינים עליו. **הייתי שם את המונה ב-Redis, כי כל בדיקה היא קריאה וכתיבה לפי מפתח ו-Redis עונה בפחות ממילישנייה.** **אם Redis נופל, ההעתק שלו מחליף אותו תוך שניות, ובינתיים כל שרת אוכף הגבלה מקומית.**",
     dimensions: [{ name: "נכונות", score: Math.min(100, score + 5), comment: "ברובו נכון" }, { name: "עומק", score: Math.max(0, score - 10), comment: "אפשר להעמיק ב-trade-offs" }],
     model_answer: "תשובה חזקה מתחילה בדרישות, מציגה תכנון פשוט, ואז מעמיקה בצוואר הבקבוק.",
     next_steps: ["לתרגל הסבר בקול רם", "לחזור על נושא ה-caching"],

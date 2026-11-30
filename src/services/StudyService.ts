@@ -1,6 +1,7 @@
 // A lesson from start to finish: choose the format for this learner, have the server prepare the lesson,
 // submit the test, and move the topic along its review schedule.
 import type { FormatId } from "@shared/catalog";
+import { LESSON_STANDARD_VERSION } from "@shared/lessonStandard";
 import type { AiEngine, FormatChoiceRecord, TestKind } from "@/ai/AiEngine";
 import type { FeedbackRepository } from "@/data/repositories/FeedbackRepository";
 import type { LessonRepository } from "@/data/repositories/LessonRepository";
@@ -45,8 +46,15 @@ export class StudyService {
     return this.topics.findById(topicId);
   }
 
-  findUnfinishedLesson(topic: Topic): Promise<Lesson | null> {
-    return this.lessons.findUnfinished(topic.id);
+  /** The lesson the learner opened and did not finish. A written lesson from before the current lesson standard is
+   *  dropped instead, so the topic opens with the rewritten version (it is served instantly, nothing is lost). */
+  async findUnfinishedLesson(topic: Topic): Promise<Lesson | null> {
+    const unfinished = await this.lessons.findUnfinished(topic.id);
+    if (unfinished && topic.isAuthored && (unfinished.content.standard ?? 0) < LESSON_STANDARD_VERSION) {
+      await this.lessons.deleteUnfinished(unfinished.id);
+      return null;
+    }
+    return unfinished;
   }
 
   /** Pick the format, then have the server prepare (or serve from the shared cache) the lesson. */

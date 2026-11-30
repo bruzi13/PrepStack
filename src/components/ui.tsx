@@ -107,31 +107,63 @@ function verdictHeadline(score: number): string {
 
 /** The grader's verdict on a test: score, what was good, what was flawed and how to fix it. */
 export function GradingReviewView({ review, score, extra }: { review: GradingReview | null; score: number; extra?: ReactNode }) {
+  const exercise = review?.exercise;
   return (
     <div className="review">
       <div className="review-head">
         <ScoreRing score={score} label="ציון" />
-        <div><h3>{verdictHeadline(score)}</h3>{review && <p>{review.verdict}</p>}{extra}</div>
+        <div><h3>{verdictHeadline(score)}</h3>{review && !exercise && <p>{review.verdict}</p>}{extra}</div>
       </div>
-      {review && <>
+      {exercise ? <>
+        {review!.verdict && <section className="review-part"><h3>ההסבר במילים שלך · {review!.score}</h3><p>{review!.verdict}</p><ReviewBody review={review!} /></section>}
+        <section className="review-part"><h3>תרגיל היישום · {exercise.score}</h3><p>{exercise.verdict}</p><ReviewBody review={exercise} /></section>
+      </> : review && <ReviewBody review={review} />}
+    </div>
+  );
+}
+
+/** What was right, what was wrong and how to fix it, the learner's answer improved, and a model answer. */
+function ReviewBody({ review }: { review: GradingReview }) {
+  return (
+    <>
+      {<>
         {review.dimensions.length > 0 && <div className="dims">{review.dimensions.map((dimension) => (
           <div key={dimension.name} className="dim">
             <div className="dim-top"><span>{dimension.name}</span><b>{dimension.score}</b></div>
             <ProgressBar value={dimension.score} /><small className="muted">{dimension.comment}</small>
           </div>
         ))}</div>}
-        {review.strengths.length > 0 && <><h4>מה היה טוב</h4><ul className="plus">{review.strengths.map((strength, index) => <li key={index}>{strength}</li>)}</ul></>}
-        {review.issues.length > 0 && <><h4>מה לקוי ואיך מתקנים</h4>
-          <div className="issues">{review.issues.map((issue, index) => (
+        {(review.right?.length ?? 0) > 0 && <><h4>במה צדקת</h4>{review.right!.map((item, index) => (
+          <div key={index} className="fb-item right">
+            {item.quote && <div className="fb-quote">"{item.quote}"</div>}
+            <div>{item.why}</div>
+          </div>
+        ))}</>}
+        {(review.wrong?.length ?? 0) > 0 && <><h4>במה טעית או מה חסר</h4>{review.wrong!.map((item, index) => (
+          <div key={index} className="fb-item wrong">
+            <span className="tag">{SEVERITY_LABEL[item.severity] ?? item.severity}</span>
+            {item.quote && <div className="fb-quote">"{item.quote}"</div>}
+            <div><span className="fb-label">מה לא נכון: </span>{item.problem}</div>
+            <div><span className="fb-label">למה זה משנה: </span>{item.why_it_matters}</div>
+            <div><span className="fb-label">איך מתקנים: </span>{item.fix}</div>
+          </div>
+        ))}</>}
+        {review.improved_answer && <><h4>התשובה שלך, משופרת</h4>
+          <p className="muted">אותה תשובה עם התיקונים. מה שנוסף או השתנה מודגש.</p>
+          <div className="card"><Markdown>{review.improved_answer}</Markdown></div></>}
+        {/* Reviews written before the feedback standard. */}
+        {!review.right && (review.strengths?.length ?? 0) > 0 && <><h4>מה היה טוב</h4><ul className="plus">{review.strengths!.map((strength, index) => <li key={index}>{strength}</li>)}</ul></>}
+        {!review.wrong && (review.issues?.length ?? 0) > 0 && <><h4>מה לקוי ואיך מתקנים</h4>
+          <div className="issues">{review.issues!.map((issue, index) => (
             <div key={index} className={`issue ${issue.severity}`}>
               <span className="tag">{SEVERITY_LABEL[issue.severity] ?? issue.severity}</span>
               <div><b>{issue.point}</b><div className="muted">תיקון: {issue.fix}</div></div>
             </div>
           ))}</div></>}
-        {review.model_answer && <details><summary>איך נראית תשובה חזקה</summary><Markdown>{review.model_answer}</Markdown></details>}
+        {review.model_answer && <details><summary>תשובה לדוגמה של מועמד חזק</summary><Markdown>{review.model_answer}</Markdown></details>}
         {review.next_steps.length > 0 && <><h4>מה לתרגל עכשיו</h4><ul>{review.next_steps.map((step, index) => <li key={index}>{step}</li>)}</ul></>}
       </>}
-    </div>
+    </>
   );
 }
 

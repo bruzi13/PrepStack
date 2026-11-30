@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { checkStandardLesson, standardLesson, text } from "../shared/tracks/blocks";
+import { authoredTrackLessons } from "../shared/tracks/authored";
+import { LESSON_STANDARD_VERSION } from "../shared/lessonStandard";
+import { combineQuizScore, quizShares } from "../shared/quizScoring";
+import { advance, initialState, send, sendMany, worstSpan } from "../src/features/lessons/simulators/rateLimiter";
+import { RL_WHY } from "../shared/tracks/guardio/lessons/m1/rl-why";
+
+/** Lessons already rewritten to the standard. Each one joins this list when it is rewritten. */
+const STANDARD_LESSONS = ["rl-why"];
+
+describe("lessons written to the standard", () => {
+  it.each(STANDARD_LESSONS)("%s passes the whole checklist", (key) => {
+    const content = authoredTrackLessons("guardio")[key];
+    expect(content.standard).toBe(LESSON_STANDARD_VERSION);
+    expect(checkStandardLesson(content)).toEqual([]);
+  });
+
+  it("every check, prediction and bug has a valid answer and a hint for each wrong option", () => {
+    for (const block of RL_WHY.blocks.filter((candidate) => ["check", "predict", "bug"].includes(candidate.type))) {
+      expect(block.answer).toBeLessThan(block.options.length);
+      expect(block.explain.length).toBeGreaterThan(40);
+    }
+  });
+
+  it("the test has all three parts: multiple choice, an open explanation and an application exercise", () => {
+    const test = RL_WHY.test;
+    expect(test.quiz.length).toBeGreaterThanOrEqual(5);
+    expect(test.open_question.length).toBeGreaterThan(50);
+    expect(test.practical.task.length).toBeGreaterThan(200);
+    expect(test.practical.rubric.length).toBeGreaterThanOrEqual(4);
+    expect(quizShares(test)).toEqual({ choice: 0.2, open: 0.4, exercise: 0.4 });
+  });
+
+  it("splits a long lesson into units and lets parts flow without the standard heading", () => {
+    expect(RL_WHY.blocks.filter((block) => block.type === "unit")).toHaveLength(3);
+    const titles = RL_WHY.blocks.filter((block) => block.type === "text").map((block) => block.title);
+    expect(titles).toContain("מה קורה כשאין הגבלה"); // a natural heading, not "הבעיה: מה קורה בלי זה"
+  });
+});
+
+describe("the checklist itself", () => {
+  const minimal = standardLesson({
+    title: "t", summary: "s", goals: ["לזכור דברים"],
+    problem: { md: "a" }, what: { md: "b" }, misconception: { md: "c", trap: text("x", "y") }, why: { md: "d" }, how: { md: "e" },
+    use: { md: "f" }, example: { md: "g" }, pitfalls: { md: "h" }, interview: { md: "i" }, questions: [],
+    followUps: [], teachBack: { question: "q", ideas: [], model: "m" }, transfer: text("x", "y"),
+    takeaways: [], interview_tips: [], test: RL_WHY.test,
+  });
+  it("names what a bare lesson is missing", () => {
+    const problems = checkStandardLesson(minimal);
+    expect(problems).toEqual(expect.arrayContaining([
+      "3-5 learning goals (found 1)",
+      "at least one prediction before an explanation",
+      "the misconception as a question the learner can fall for",
+      "a transfer exercise on a new system",
+    ]));
+    expect(problems.some((problem) => problem.startsWith("goal without a verb"))).toBe(true);
+  });
+});
+
+describe("quiz scoring", () => {
+  it("weighs 20/40/40 and says which part was left empty", () => {
+    const test = { quiz: [{ answer: 0 }], open_question: "q", practical: { task: "t" } };
+    expect(combineQuizScore(test, { choice: 100, open: 50, exercise: null })).toEqual({
+      score: 40, extra: "שאלות אמריקאיות: 100 (20%) · הסבר פתוח: 50 (40%) · תרגיל יישום: לא נענה (40% מהציון)",
+    });
+  });
+});
+
+describe("rate limiter simulator", () => {
+  it("Fixed Window lets twice the limit through across a window boundary", () => {
+    let state = initialState("fixed");
+    state = advance(state, 9.5);
+    state = sendMany(state, 10);
+    state = advance(state, 0.5);
+    state = sendMany(state, 10);
+    expect(state.log.filter((entry) => entry.allowed)).toHaveLength(20);
+    expect(worstSpan(state, 10)).toBe(20); // limit is 10 per 10 seconds
+  });
+
+  it("Token Bucket allows a burst of the capacity, then the refill rate", () => {
+    let state = sendMany(initialState("bucket"), 10);
+    expect(state.log.filter((entry) => entry.allowed)).toHaveLength(5);
+    state = send(advance(state, 1));
+    expect(state.log.at(-1)?.allowed).toBe(true);
+    state = send(state);
+    expect(state.log.at(-1)?.allowed).toBe(false);
+  });
+});

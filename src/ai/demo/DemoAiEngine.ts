@@ -1,5 +1,6 @@
 // Demo mode stand-in for the AI engine: same contracts as the server, sample content, and the server's writes
 // (lessons, attempts) made to the browser's demo database.
+import { combineQuizScore, quizPercent } from "@shared/quizScoring";
 import type { Database } from "@/data/Database";
 import type { GradingReview, InterviewRecord, LessonRecord, ProfileRecord, TopicRecord } from "@/domain/records";
 import type { AiEngine, ChatRequest, JobArgs, JobKind, JobResult } from "../AiEngine";
@@ -55,9 +56,16 @@ export class DemoAiEngine implements AiEngine {
       const submission = args.submission as Record<string, any>;
       let score: number, review: GradingReview | null = null, extra: string | undefined;
       if (args.kind === "quiz") {
-        const questions = lesson.content.test.quiz ?? [];
-        const correct = questions.filter((question, index) => submission.answers?.[index] === question.answer).length;
-        score = questions.length ? (correct / questions.length) * 100 : 0;
+        // Same weighting as the server (shared/quizScoring.ts); the written parts get a sample review.
+        const test = lesson.content.test;
+        const written = (value: unknown) => (typeof value === "string" && value.trim() ? this.sampleScore("practical", { answer: value }) : null);
+        const open = test.open_question ? written(submission.open) : null;
+        const exercise = test.practical?.task ? written(submission.exercise) : null;
+        ({ score, extra } = combineQuizScore(test, { choice: quizPercent(test.quiz ?? [], submission.answers), open, exercise }));
+        if (open !== null || exercise !== null) {
+          review = open !== null ? sampleReview(open) : { ...sampleReview(0), verdict: "", right: [], wrong: [], improved_answer: "", dimensions: [], model_answer: "", next_steps: [] };
+          if (exercise !== null) review = { ...review, exercise: sampleReview(exercise) };
+        }
       } else {
         score = this.sampleScore(args.kind, submission);
         review = sampleReview(score);

@@ -8,7 +8,7 @@ const quizLesson = { id: "l1", topic_id: "t1", status: "ready", content: { test:
 
 function grading(lesson: Record<string, any> | null = quizLesson) {
   const store = { lesson: vi.fn(async () => lesson as any), topicTitle: vi.fn(async () => "Hash tables"), learner: vi.fn(async () => ({ display_name: "x", answers: {} })), saveResult: vi.fn(async () => undefined) };
-  const grader = { grade: vi.fn(async () => ({ score: 80, verdict: "", strengths: [], issues: [], dimensions: [], model_answer: "", next_steps: [] })) };
+  const grader = { grade: vi.fn(async () => ({ score: 80, verdict: "", right: [], wrong: [], improved_answer: "", dimensions: [], model_answer: "", next_steps: [] })) };
   return { store, grader, svc: new GradingService(store, grader) };
 }
 
@@ -18,6 +18,26 @@ describe("GradingService", () => {
     const r = await svc.complete("u1", { lessonId: "l1", kind: "quiz", submission: { answers: [0, 2, 0, 0], mcq_percent: 100 }, minutes: 12 });
     expect(r.score).toBe(50);
     expect(store.saveResult).toHaveBeenCalledWith("u1", quizLesson, expect.objectContaining({ score: 50, kind: "quiz" }));
+  });
+
+  it("weighs multiple choice, the open answer and the exercise 20/40/40, grading the two written parts separately", async () => {
+    const full = { ...quizLesson, content: { test: { ...quizLesson.content.test, open_question: "explain", open_rubric: "ideas", practical: { task: "design it", deliverable: "d", rubric: ["r"] } } } };
+    const { svc, grader } = grading(full);
+    const answered = await svc.complete("u1", { lessonId: "l1", kind: "quiz", submission: { answers: [0, 2, 0, 0], open: "my answer", exercise: "my design" }, minutes: 5 });
+    expect(answered.score).toBe(74); // 0.2 * 50 + 0.4 * 80 + 0.4 * 80
+    expect(grader.grade).toHaveBeenCalledTimes(2);
+    expect(grader.grade).toHaveBeenCalledWith(expect.objectContaining({ kind: "practical", submission: { answer: "my design" } }));
+    expect((answered.review as any).exercise.score).toBe(80);
+
+    const noExercise = await grading(full).svc.complete("u1", { lessonId: "l1", kind: "quiz", submission: { answers: [0, 2, 1, 3], open: "my answer", exercise: " " }, minutes: 5 });
+    expect(noExercise.score).toBe(52); // 0.2 * 100 + 0.4 * 80 + 0.4 * 0
+    expect(noExercise.extra).toContain("תרגיל יישום: לא נענה (40% מהציון)");
+  });
+
+  it("spreads the weight over the parts a test has (a generated lesson has no exercise)", async () => {
+    const open = { ...quizLesson, content: { test: { ...quizLesson.content.test, open_question: "explain", open_rubric: "ideas" } } };
+    const r = await grading(open).svc.complete("u1", { lessonId: "l1", kind: "quiz", submission: { answers: [0, 2, 1, 3], open: "my answer" }, minutes: 5 });
+    expect(r.score).toBe(87); // 1/3 * 100 + 2/3 * 80
   });
 
   it("uses the grader's score for code and reports the browser's test counts as text only", async () => {
