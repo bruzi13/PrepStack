@@ -34,7 +34,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
       lessons: [
         { key: "rel-queues", title: "Queues ו-Event-driven: Workers, Consumer Groups ו-Delivery Semantics", description: "Sync מול Async, SQS/Kafka/RabbitMQ, Consumer Groups, At Most/At Least/Exactly Once וההסתייגויות, Dead Letter Queues.", kind: "concept", minutes: 60, priority: 1 },
         { key: "rel-retries", title: "Timeouts, Retries ו-Idempotency: לנסות שוב בלי לעשות פעמיים", description: "איך מנסים שוב בלי להפיל את המערכת, איך בוחרים Timeout, ואיך מוודאים שעיבוד כפול לא גורם נזק.", kind: "concept", minutes: 60, priority: 1 },
-        { key: "rel-resilience", title: "Circuit Breakers, Bulkheads ו-Partial Failures", description: "בידוד כשלים, Eventual Consistency, תיאום מבוזר (Leases, Fencing) ו-Observability: Metrics, Tracing, Logging.", kind: "concept", minutes: 45, priority: 2 },
+        { key: "rel-resilience", title: "כשלים חלקיים: Eventual Consistency, Leases ו-Observability", description: "בידוד כשלים, Eventual Consistency, תיאום מבוזר (Leases, Fencing) ו-Observability: Metrics, Tracing, Logging.", kind: "concept", minutes: 60, priority: 2 },
         { key: "rel-design", title: "תרגיל: Event Pipeline אמין למיליוני אירועים ביום", description: "Pipeline שמעבד אירועי אבטחה, שורד נפילות של Workers ולא מאבד ולא מכפיל תוצאות.", kind: "practical", minutes: 40, priority: 1 },
       ],
     },
@@ -106,7 +106,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         date: "2026-12-03", title: "יום 4 · Reliability לעומק והגנה על תכנון", goal: "בסוף היום: לבודד כשלים עם timeouts, bulkheads ו-circuit breakers, לתכנן pipeline שלא מאבד ולא מכפיל, ולהגן על תכנון מול מראיין שמקשה.",
         items: [
           { kind: "review", label: "תרגול יומי ומחברת טעויות", minutes: 15 },
-          { kind: "lesson", label: "Circuit Breakers, Bulkheads ו-Partial Failures", minutes: 40, ref: "rel-resilience" },
+          { kind: "lesson", label: "כשלים חלקיים: Eventual Consistency, Leases ו-Observability (3 יחידות)", minutes: 60, ref: "rel-resilience" },
           { kind: "lesson", label: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך", minutes: 30, ref: "sd-defend" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "exercise", label: "תרגיל: Event Pipeline אמין", minutes: 35, ref: "rel-design" },
