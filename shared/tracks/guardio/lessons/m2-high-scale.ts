@@ -1,6 +1,7 @@
 // Module 2: High Scale Architecture.
 import type { LessonContent } from "../../../../src/domain/records";
 import { check, diagram, example, lesson, mcq, questions, quizTest, scenario, text, writtenTest } from "../../blocks";
+import { HS_CACHING } from "./m2/hs-caching";
 import { HS_LATENCY_CAPACITY } from "./m2/hs-latency-capacity";
 import { HS_SCALING_LB } from "./m2/hs-scaling-lb";
 
@@ -10,143 +11,7 @@ export const M2_LESSONS: Record<string, LessonContent> = {
 
   "hs-scaling-lb": HS_SCALING_LB,
 
-  "hs-caching": lesson({
-    title: "Caching בסקייל: אסטרטגיות, Invalidation ו-Stampede",
-    intro: "Cache הוא הכלי הכי חזק לסקייל, והמקור הכי נפוץ לבאגים מוזרים: נתונים ישנים, DB שקורס כשה-cache מתרוקן, ו-shard אחד ש'נשרף' בגלל מפתח אחד. בשיעור: איך בוחרים אסטרטגיה, איך מבטלים נתונים, ואיך מגינים על ה-DB כשה-cache נכשל.",
-    blocks: [
-      text("הבעיה", `ה-backend של המוניטין (מאיפה מגיעה התשובה "ה-URL הזה זדוני") עומד ב-2K RPS. התוסף שולח 35K RPS. בלי cache אין מערכת. עם cache של 95% hit rate, ה-DB מקבל 1.75K RPS ועומד בזה.
-
-אבל עכשיו המערכת **תלויה** ב-cache. אם ה-hit rate יורד ל-80%, ה-DB מקבל 7K, פי 4. אם ה-cache מתרוקן (restart, deploy, failover), ה-DB מקבל 35K והוא קורס. ה-cache הפך מאופטימיזציה לחלק מהקיבולת.
-
-ובמוצר אבטחה יש עוד שאלה: **כמה stale מותר להיות?** URL שהיה בטוח לפני שעה והפך לפישינג לפני דקה. cache עם TTL של שעה יגיד "בטוח" עוד 59 דקות. זו לא שאלה טכנית, זו דרישה של המוצר.`),
-      text("שלוש אסטרטגיות הכתיבה והקריאה", `**Cache-aside (lazy loading):** האפליקציה קוראת מה-cache. ב-miss היא קוראת מה-DB וכותבת ל-cache. בכתיבה: מעדכנים את ה-DB ו**מוחקים** את המפתח מה-cache (לא מעדכנים אותו).
-- הכי נפוץ. ה-cache מכיל רק מה שבאמת נקרא. כשל של ה-cache = איטיות, לא שגיאות.
-- החסרונות: ה-miss הראשון איטי, ויש race שיכול להשאיר ערך ישן (בהמשך).
-
-**Write-through:** כל כתיבה הולכת ל-cache ול-DB יחד (בדרך כלל שכבת cache שכותבת ל-DB באופן סינכרוני).
-- ה-cache תמיד מעודכן. קריאה אחרי כתיבה מחזירה את הערך החדש.
-- כתיבות איטיות יותר (שני יעדים), וה-cache מלא בנתונים שאולי לא ייקראו.
-
-**Write-behind (write-back):** הכתיבה הולכת ל-cache, וה-cache כותב ל-DB באופן אסינכרוני, ב-batches.
-- כתיבות מהירות מאוד, ו-batching מוריד עומס מה-DB.
-- **סיכון לאובדן נתונים** אם ה-cache נופל לפני שהוא כתב. מתאים למונים, analytics, ו-state שאפשר לשחזר. לא מתאים לתשלומים.
-
-**Read-through:** כמו cache-aside, אבל ה-cache (או ספרייה) טוען מה-DB בעצמו ב-miss. מפשט את הקוד ומאפשר request coalescing במקום אחד.`),
-      text("Invalidation: הבעיה הקשה", `**1. TTL:** הפשוט ביותר. stale לכל היותר TTL. מגדירים לפי מה שהמוצר מרשה. מוסיפים **jitter** ל-TTL (למשל 300s ± 10%), אחרת מפתחות שנטענו יחד יפוגו יחד.
-
-**2. מחיקה בכתיבה (cache-aside):** מוחקים ולא מעדכנים. למה? כי עדכון יוצר race: שתי כתיבות מקבילות יכולות לכתוב ל-DB בסדר אחד ול-cache בסדר הפוך.
-
-**3. ה-race שנשאר גם עם מחיקה:**
-1. קורא A מקבל miss, קורא מה-DB את הערך הישן (v1).
-2. כותב B מעדכן את ה-DB ל-v2 ומוחק את המפתח.
-3. A כותב v1 ל-cache.
-עכשיו ה-cache מחזיק v1 עד ה-TTL. פתרונות: TTL קצר כרשת ביטחון; כתיבה ל-cache עם version או timestamp ובדיקה שלא דורסים ערך חדש יותר; או "delayed double delete" (מוחקים שוב אחרי כמה מאות ms). אף אחד לא מושלם, וכדאי לומר את זה.
-
-**4. Event-driven invalidation:** כל שינוי ב-DB מפרסם אירוע (CDC: Debezium, DynamoDB Streams), ו-consumer מוחק או מעדכן את ה-cache. מנתק בין הכותב ל-cache, ועובד גם כשיש הרבה כותבים. המחיר: עוד רכיב, ו-lag של שניות.
-
-**במוצר אבטחה:** פיד של threat intel מסמן דומיין כזדוני. אירוע \`verdict_changed\` מוחק את המפתח מה-cache בכל region, ו-TTL קצר (נניח 5 דקות) תופס את מה שהאירוע פספס. ל-verdict "זדוני" אפשר TTL ארוך יותר, כי שינוי מזדוני לבטוח פחות דחוף.`),
-      text("Cache Stampede, Thundering Herd ו-Hot Keys", `**Cache stampede (dog-piling):** מפתח פופולרי פג. באותה מילישנייה 2,000 בקשות מקבלות miss ו-2,000 שאילתות זהות הולכות ל-DB.
-
-**פתרונות:**
-- **Request coalescing / single-flight:** רק בקשה אחת לכל מפתח הולכת ל-DB, והשאר מחכות לתוצאה שלה. בתוך תהליך: map של promises לפי מפתח. בין שרתים: lock קצר ב-Redis (\`SET lock:key NX PX 2000\`). מי שלא קיבל את ה-lock מחכה קצת או מחזיר ערך ישן.
-- **Stale-while-revalidate:** שומרים את הערך גם אחרי ה"תפוגה הרכה". בקשות מקבלות את הערך הישן מייד, ובקשה אחת מרעננת ברקע. ה-latency נשאר נמוך, וה-DB רואה בקשה אחת.
-- **Probabilistic early expiration (XFetch):** כל בקשה, ככל שמתקרבים ל-TTL, "מגרילה" אם לרענן מוקדם. הרענון מתפזר בזמן ולא קורה בבת אחת.
-- **TTL עם jitter:** מונע תפוגה סינכרונית של הרבה מפתחות.
-
-**Thundering herd** הוא המקרה הכללי: הרבה לקוחות מתעוררים יחד (אחרי restart, אחרי ש-circuit breaker נסגר, בתחילת חלון). אותם כלים: jitter, coalescing, וחזרה הדרגתית.
-
-**Cold cache אחרי restart:** Redis ריק = כל הבקשות ל-DB. לכן: replicas ו-failover (לא restart ריק), **cache warming** של המפתחות החמים לפני שמעבירים תעבורה, ו-load shedding על miss כשה-DB עמוס.
-
-**Hot keys ב-cache:** דומיין אחד (למשל google.com) מקבל 5% מכל הבקשות. כל הבקשות האלה על shard אחד.
-- **Local in-process cache** (L1) עם TTL קצר (1–5 שניות) מעל Redis (L2). המפתחות הכי חמים כמעט לא מגיעים ל-Redis.
-- **שכפול המפתח:** \`verdict:google.com:{0..9}\` וקריאה מאחד אקראי.
-- **Read replicas** של Redis לקריאות.`),
-      diagram("שכבות cache עם הגנה מ-stampede", `flowchart LR
-  REQ["Request"] --> L1["L1 in-process cache, TTL 2s"]
-  L1 -- "miss" --> L2[("Redis L2, TTL 5m + jitter")]
-  L2 -- "hit, soft-expired" --> SWR["Serve stale, refresh in background"]
-  L2 -- "miss" --> SF{"Single-flight lock acquired?"}
-  SF -- "yes" --> DB[("Reputation DB")]
-  SF -- "no" --> WAIT["Wait briefly or serve stale"]
-  DB --> FILL["Fill L2"]
-  EVT["verdict_changed events"] --> DEL["Delete keys in all regions"]`),
-      check("מפתח פופולרי פג, ו-3,000 בקשות מגיעות ל-DB בבת אחת. מה הפתרון הכי ישיר?",
-        ["להגדיל את ה-TTL לשבוע", "Single-flight / request coalescing, ו-stale-while-revalidate", "להוסיף read replica ל-DB", "להחליף ל-write-through"], 1,
-        "הבעיה היא כפילות של אותה עבודה. coalescing משאיר בקשה אחת ל-DB. SWR מגיש ערך ישן בינתיים. TTL ארוך רק מזיז את הבעיה ומגדיל stale."),
-      text("Negative caching ומה לא לשים ב-cache", `- **Negative caching:** לשמור גם "לא נמצא" (למשל URL שאין עליו מידע). אחרת, URLs לא מוכרים (שהם רוב ה-long tail) תמיד מגיעים ל-DB, ותוקף יכול להפיל את ה-DB עם URLs אקראיים. TTL קצר יותר מתשובה חיובית.
-- **Cache penetration:** בקשות למפתחות שלא קיימים ולא יתקיימו. Bloom filter של מפתחות קיימים לפני ה-DB, או negative caching.
-- **מה לא לשים:** נתונים שה-stale שלהם מסוכן (הרשאות שהוסרו, יתרות), אלא אם יש invalidation אמין. וגם לא נתונים פרטיים במפתחות משותפים (cache key בלי tenant = דליפה בין לקוחות).
-- **Cache key:** חייב לכלול את כל מה שמשפיע על התשובה: tenant, שפה, גרסת API, וגרסת המודל שמייצר את ה-verdict.`),
-      example("דוגמה: מה עושים כש-Redis של ה-cache נופל?", `**ההנחה:** 35K RPS, hit rate של 95%, DB שעומד ב-3K RPS.
-
-**בלי תכנון:** כל הבקשות הולכות ל-DB. 35K מול 3K. ה-DB קורס, וגם אחרי ש-Redis חוזר, הוא ריק, אז ה-DB ממשיך לקרוס.
-
-**עם תכנון:**
-1. **L1 מקומי** בכל instance מכסה את המפתחות הכי חמים, נניח 40% מהתעבורה.
-2. **Concurrency limit מול ה-DB** (bulkhead): לכל היותר X שאילתות במקביל מכל instance. מעבר לזה, לא מחכים.
-3. **Fallback של המוצר:** כשאין verdict בזמן, התוסף משתמש ברשימת החסימה המקומית ומסמן "לא נבדק". ההגנה מצטמצמת אבל לא נעלמת.
-4. **Warming:** לפני שמחזירים תעבורה מלאה, טוענים את 100K המפתחות הכי חמים.
-5. **Replica ו-failover** מקטינים את ההסתברות שזה יקרה בכלל.
-
-**מה אומרים בראיון:** "ה-cache הוא חלק מהקיבולת, ולכן צריך תוכנית ליום שהוא ריק."`),
-      text("Edge cases ותרחישי כשל", `- **Inconsistent invalidation בין regions:** האירוע הגיע ל-us-east אבל לא ל-eu-west. TTL כרשת ביטחון, ו-metric של lag לכל region.
-- **ערכים גדולים:** מפתח של 5MB ב-Redis חוסם את ה-thread בזמן הקריאה ומעמיס את הרשת. מפצלים או דוחסים, ושומרים ב-object storage עם מצביע.
-- **Serialization:** שינוי בפורמט בזמן deploy. גרסה במפתח (\`v3:verdict:...\`) מאפשרת rollout בלי לקרוא פורמט ישן.
-- **Eviction:** LRU ב-maxmemory מוחק מפתחות לפני ה-TTL. hit rate יורד בלי סיבה נראית. מנטרים evictions.
-- **Hit rate ממוצע מטעה:** 95% hit rate כללי יכול להסתיר 50% על endpoint אחד יקר. מנטרים לפי endpoint או prefix.`),
-      text("תשובה חלשה מול תשובה חזקה", `**השאלה:** "איך הייתם עושים caching ל-API של מוניטין URLs?"
-
-> **חלשה:** "Redis עם TTL של שעה. אם יש miss, הולכים ל-DB."
-
-> **חזקה:** "Cache-aside עם Redis, ו-L1 מקומי קצר מעליו בשביל המפתחות החמים. ה-TTL נקבע לפי כמה stale המוצר מרשה. בגלל שזה מוצר אבטחה, verdict שמשתנה ל'זדוני' צריך להגיע מהר, אז יש invalidation לפי אירועים ו-TTL קצר כרשת ביטחון. כדי שה-DB לא יקרוס: single-flight לכל מפתח, stale-while-revalidate, jitter ב-TTL, negative caching ל-URLs לא מוכרים, ו-concurrency limit מול ה-DB. ואני מתייחס ל-cache כחלק מהקיבולת, אז יש תוכנית ל-cache ריק: warming, fallback של המוצר ו-alert על hit rate."`),
-      questions("שאלות ריאיון (מהקל לקשה)", [
-        { q: "1 · מה ההבדל בין cache-aside, write-through ו-write-behind? מתי כל אחד?", a: "Cache-aside: האפליקציה טוענת ב-miss ומוחקת בכתיבה. ברירת מחדל לקריאות. Write-through: כתיבה ל-cache ול-DB יחד, cache תמיד מעודכן, כתיבות איטיות יותר. Write-behind: כתיבה ל-cache ואסינכרונית ל-DB, מהיר מאוד, סיכון לאובדן, מתאים למונים ו-analytics." },
-        { q: "2 · למה בכתיבה מוחקים את המפתח ולא מעדכנים אותו?", a: "שתי כתיבות מקבילות יכולות לעדכן את ה-DB בסדר אחד ואת ה-cache בסדר הפוך, וה-cache נשאר עם ערך ישן. מחיקה פשוטה יותר, ותמיד מכריחה טעינה מה-DB. עדיין יש race של read-after-delete, ולכן TTL כרשת ביטחון או versioning." },
-        { q: "3 · מה זה cache stampede ושלוש דרכים למנוע אותו?", a: "מפתח חם פג והרבה בקשות הולכות ל-DB יחד. מניעה: single-flight / lock לכל מפתח, stale-while-revalidate, probabilistic early expiration, TTL עם jitter." },
-        { q: "4 · איך מתמודדים עם hot key ב-Redis של ה-cache?", a: "L1 מקומי עם TTL קצר; שכפול המפתח ל-N עותקים וקריאה אקראית; read replicas. הוספת shards לא עוזרת, כי מפתח אחד יושב על shard אחד." },
-        { q: "5 · Redis של ה-cache נפל וחזר ריק. ה-DB קורס. מה הייתם עושים אחרת?", a: "Replicas ו-failover (לא restart ריק); L1 מקומי; concurrency limit ו-load shedding מול ה-DB; warming של המפתחות החמים לפני תעבורה מלאה; fallback של המוצר. ומבינים שה-cache הוא חלק מהקיבולת." },
-        { q: "6 · איך מבטיחים ששינוי של verdict ל'זדוני' מגיע למשתמשים תוך פחות מדקה בכל ה-regions?", a: "אירוע verdict_changed על stream שמשוכפל לכל region, consumers שמוחקים או מעדכנים את המפתחות, ו-TTL קצר כרשת ביטחון למקרה שהאירוע אבד. מנטרים lag לכל region. ואם יש CDN או L1, גם אותם (TTL קצר או purge)." },
-      ]),
-      scenario("שאלות המשך: המראיין מאתגר", [
-        { situation: "המראיין: 'תוקף שולח מיליון URLs אקראיים בדקה. אף אחד מהם לא ב-cache.'",
-          choices: [
-            { label: "להגדיל את ה-cache", outcome: "URLs אקראיים לא יחזרו, אז cache גדול יותר לא עוזר. כל אחד מהם הוא miss.", good: false },
-            { label: "Rate limit לפי מקור, negative caching, Bloom filter או בדיקה זולה מקדימה, ו-concurrency limit מול ה-DB", outcome: "נכון. זה cache penetration. מגינים על ה-DB בכמה שכבות, ומגבילים את מי ששולח את זה.", good: true },
-          ] },
-        { situation: "המראיין: 'קיבלתם ערך ישן מה-cache אחרי עדכון, למרות שמחקתם את המפתח. איך זה קרה?'",
-          choices: [
-            { label: "קורא קיבל miss, קרא ערך ישן מה-DB, ואז כתב אותו ל-cache אחרי שהכותב מחק", outcome: "נכון. זה ה-race הקלאסי של cache-aside. פתרונות: versioning, delayed double delete, TTL קצר, או invalidation מ-CDC.", good: true },
-            { label: "Redis לא מוחק מפתחות מייד", outcome: "DEL ב-Redis מיידי. הבעיה היא סדר הפעולות בין קורא לכותב.", good: false },
-          ] },
-      ]),
-      text("סיכום קצר", `- Cache-aside כברירת מחדל: מוחקים בכתיבה, TTL כרשת ביטחון.
-- Write-through לעקביות בקריאה אחרי כתיבה, write-behind לכתיבות מהירות שמותר לאבד.
-- TTL נקבע לפי ה-staleness שהמוצר מרשה. במוצר אבטחה, verdict זדוני צריך invalidation מהיר.
-- Stampede: single-flight, stale-while-revalidate, jitter.
-- Hot keys: L1 מקומי, שכפול מפתחות.
-- ה-cache הוא חלק מהקיבולת: warming, fallback ו-alert על hit rate.`),
-    ],
-    takeaways: [
-      "TTL הוא החלטת מוצר: כמה stale מותר. במוצר אבטחה, שינוי ל'זדוני' צריך invalidation מבוסס אירועים.",
-      "Cache-aside מוחק ולא מעדכן, ועדיין יש race. TTL ו-versioning מכסים אותו.",
-      "Stampede ו-thundering herd נפתרים ב-coalescing, stale-while-revalidate ו-jitter.",
-      "כשה-cache הוא חלק מהקיבולת, צריך תוכנית ל-cache ריק: warming, load shedding ו-fallback.",
-    ],
-    interview_tips: [
-      "שאלו 'כמה stale מותר?' לפני שאתם בוחרים TTL. זו שאלה של מוצר, ומראיינים אוהבים אותה.",
-      "הזכירו את ה-race של cache-aside בעצמכם. זה סימן לניסיון אמיתי.",
-      "אמרו 'ה-cache הוא חלק מהקיבולת' והסבירו מה קורה כשהוא ריק.",
-    ],
-    test: quizTest([
-      mcq("מונה צפיות שמתעדכן 50K פעמים בשנייה. מותר לאבד כמה שניות של עדכונים. מה מתאים?", ["Write-through", "Write-behind עם batching ל-DB", "Cache-aside עם מחיקה בכל עדכון", "בלי cache"], 1, "Write-behind מאחד הרבה עדכונים לכתיבה אחת. אובדן קטן מקובל כאן."),
-      mcq("למה מוסיפים jitter ל-TTL?", ["כדי להצפין את המפתח", "כדי שמפתחות שנטענו יחד לא יפוגו יחד ויגרמו ל-stampede", "כדי לחסוך זיכרון", "כי Redis דורש את זה"], 1, "תפוגה סינכרונית = גל של misses."),
-      mcq("URLs לא מוכרים הם 40% מהבקשות, ותמיד מגיעים ל-DB. מה עוזר?", ["TTL ארוך יותר לתשובות חיוביות", "Negative caching של 'אין מידע' עם TTL קצר", "Write-through", "להגדיל את ה-DB"], 1, "מבלי לשמור גם 'לא נמצא', ה-long tail תמיד מגיע ל-DB."),
-      mcq("google.com מקבל 6% מכל הבקשות, ו-shard אחד של Redis ב-90% CPU. מה הפתרון?", ["עוד shards", "L1 cache מקומי עם TTL קצר, או שכפול המפתח לכמה עותקים", "TTL ארוך יותר", "write-behind"], 1, "מפתח אחד = shard אחד. מורידים את מספר הקריאות אליו."),
-      mcq("עדכון verdict ל'זדוני' מגיע לחלק מה-regions אחרי 20 דקות. ה-TTL הוא 30 דקות. מה התיקון הנכון?", ["להעלות את ה-TTL", "invalidation מבוסס אירועים לכל region, ו-TTL קצר יותר כרשת ביטחון עם ניטור lag", "write-behind", "להסיר את ה-cache"], 1, "אירועים לעדכון מהיר, TTL לרשת ביטחון."),
-    ],
-    "מראיין שואל: 'יש לנו API לבדיקת מוניטין של URL ב-35K RPS ו-DB שעומד ב-3K. תאר לי את אסטרטגיית ה-caching, ומה קורה ביום ש-Redis חוזר ריק אחרי failover.' ענו במילים שלכם.",
-    "תשובה חזקה: (1) cache-aside, L1 מקומי + Redis, חישוב של hit rate נדרש (35K → 3K מחייב לפחות ~91%); (2) TTL לפי staleness מותרת, invalidation לפי אירועים ל-verdict זדוני; (3) stampede: single-flight, SWR, jitter; (4) negative caching ל-URLs לא מוכרים; (5) cache ריק: warming, concurrency limit ו-load shedding מול ה-DB, fallback של המוצר, replicas כדי שזה לא יקרה; (6) מדידת hit rate לפי endpoint. ניקוד נמוך ל-'Redis עם TTL' בלי תוכנית כשל."),
-  }),
+  "hs-caching": HS_CACHING,
 
   "hs-overload": lesson({
     title: "עומס יתר: Backpressure, Load Shedding ו-Graceful Degradation",
