@@ -91,6 +91,17 @@ describe("tests examine only what was taught", () => {
   });
 });
 
+describe("the final exam", () => {
+  it("gives a hint for every wrong option in the warm-up", () => {
+    const exam = authoredTrackLessons("guardio")["final-exam"];
+    const checks = exam.blocks.filter((block) => block.type === "check");
+    expect(checks.length).toBe(8);
+    for (const block of checks) {
+      block.options.forEach((_, index) => { if (index !== block.answer) expect(block.hints?.[index], block.question).toBeTruthy(); });
+    }
+  });
+});
+
 describe("the checklist itself", () => {
   const minimal = standardLesson({
     title: "t", summary: "s", goals: ["לזכור דברים"],
