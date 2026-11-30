@@ -1,11 +1,12 @@
 // The teaching part of a lesson: text, examples, diagrams, and the interactive blocks of the lesson standard
 // (content/LESSON-STANDARD.md, part 2b): try-again questions with hints, predictions, advancing steps, find-the-bug,
 // explain-in-your-own-words, simulators, scenarios and interview flashcards.
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
+import { lazyPage } from "@/app/lazyPage";
 import type { LessonBlock } from "@/domain/records";
 import { Diagram, Loading, Markdown } from "@/components/ui";
 
-const Simulator = lazy(() => import("./simulators/Simulator"));
+const Simulator = lazyPage(() => import("./simulators/Simulator"));
 
 /** After this many wrong tries the learner may reveal the answer. */
 const TRIES_BEFORE_REVEAL = 2;

@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useSearchParams } from "react-router-dom";
 import { useServices, useSession } from "@/app/AppContext";
+import { lazyPage } from "@/app/lazyPage";
 import { ErrorMessage, Loading } from "@/components/ui";
 import { Icon, type IconName } from "@/components/icons";
 import Landing from "@/features/auth/Landing";
@@ -14,12 +15,12 @@ import JobMatch from "@/features/job-match/JobMatch";
 import Settings from "@/features/settings/Settings";
 
 // The heavy screens (code editor, architecture canvas, charts) load only when opened.
-const LessonPage = lazy(() => import("@/features/lessons/LessonPage"));
-const InterviewRoom = lazy(() => import("@/features/interviews/InterviewRoom"));
-const AdminPage = lazy(() => import("@/features/admin/AdminPage"));
-const PracticePage = lazy(() => import("@/features/practice/PracticePage"));
-const GuardioPage = lazy(() => import("@/features/guardio/GuardioPage"));
-const TestHistoryPage = lazy(() => import("@/features/lessons/TestHistoryPage"));
+const LessonPage = lazyPage(() => import("@/features/lessons/LessonPage"));
+const InterviewRoom = lazyPage(() => import("@/features/interviews/InterviewRoom"));
+const AdminPage = lazyPage(() => import("@/features/admin/AdminPage"));
+const PracticePage = lazyPage(() => import("@/features/practice/PracticePage"));
+const GuardioPage = lazyPage(() => import("@/features/guardio/GuardioPage"));
+const TestHistoryPage = lazyPage(() => import("@/features/lessons/TestHistoryPage"));
 
 /** feature: shown only to learners the maintainer opened it for (prep_profiles.features). */
 interface NavDestination { path: string; label: string; icon: IconName; feature?: string }

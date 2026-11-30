@@ -1,5 +1,6 @@
 // Small shared UI pieces.
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazyPage } from "@/app/lazyPage";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { GradingReview } from "@/domain/records";
@@ -167,7 +168,7 @@ function ReviewBody({ review }: { review: GradingReview }) {
   );
 }
 
-const MermaidDiagram = lazy(() => import("@/components/Mermaid"));
+const MermaidDiagram = lazyPage(() => import("@/components/Mermaid"));
 
 export function Diagram({ code }: { code: string }) {
   return <Suspense fallback={<div className="muted">טוען תרשים…</div>}><MermaidDiagram code={code} /></Suspense>;
