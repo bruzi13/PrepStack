@@ -1,7 +1,10 @@
 // Calibration set for the grader (content/GRADER-SPEC.md, section 7): for each Rate Limiting lesson, a strong, a
 // medium and a weak answer to the written exercise, with the score range the grader should land in.
 // "medium" is the case the spec was written for: good, reasoned choices with one explicit item missing. It must land
-// at about 70, not around 40.
+// at about 70, not around 40. "partial" answers leave two or more items out entirely and land in 50-69.
+// First real run (2026-12-01): 12 of 15 in range; the three misses were partial answers labeled "medium". Relabeled,
+// 14 of 15: rl-scale-failure/partial got 47, because "recover gradually" got level 1 where the spec's plain-words rule
+// gives 2 (that would be 50). Watch it on the next run.
 
 export interface CalibrationCase {
   id: string;
@@ -15,6 +18,9 @@ export interface CalibrationCase {
 const STRONG: [number, number] = [85, 100];
 const MEDIUM: [number, number] = [65, 82];
 const WEAK: [number, number] = [0, 45];
+/** Right base, two or more rubric items not answered at all. Each unanswered item is a 0 (GRADER-SPEC.md, section 5),
+ *  so with two of six missing even a perfect rest tops out at 67: the spec's 50-69 band ("significant parts missing"). */
+const PARTIAL: [number, number] = [48, 69];
 
 export const MODULE_1_CASES: CalibrationCase[] = [
   {
@@ -65,7 +71,8 @@ Retry-After: הזמן עד שהרשומה הוותיקה בחלון יוצאת �
 timeout וניסיון חוזר: אם הקריאה ל-Redis פגה והשרת מנסה שוב, הניסיון עלול להיספר פעמיים. כאן זה מקובל, כי זה רק מחמיר מעט. מזהה ניסיון כ-member ב-ZADD היה מונע את זה.`,
   },
   {
-    id: "rl-distributed/medium", lesson: "rl-distributed", part: "exercise", expected: MEDIUM,
+    // Missing: the Cluster slots of the two keys, and double counting on a retry after a timeout.
+    id: "rl-distributed/partial", lesson: "rl-distributed", part: "exercise", expected: PARTIAL,
     answer: `אלגוריתם: Sliding Window Log, כי צריך דיוק במכסה נמוכה של login, ו-Fixed Window מתיר פי 2 בגבול.
 הלוגיקה בסקריפט Lua אחד: מוחקים רשומות ישנות, סופרים, ואם יש מקום מוסיפים, ושמים EXPIRE. בסקריפט כדי שלא יהיה race בין השרתים.
 מפתחות: rl:login:user ו-rl:login:ip. בודקים את שניהם.
@@ -85,7 +92,8 @@ Retry-After: לפי הזמן שנשאר עד שהרשומה הוותיקה יו�
 חזרה: half-open, ו-jitter כדי שהשרתים לא יחזרו יחד. מדד והתראה על מצב מוגבל.`,
   },
   {
-    id: "rl-scale-failure/medium", lesson: "rl-scale-failure", part: "exercise", expected: MEDIUM,
+    // Missing: the big partner as a hot key, and a metric and alert on the degraded mode.
+    id: "rl-scale-failure/partial", lesson: "rl-scale-failure", part: "exercise", expected: PARTIAL,
     answer: `timeout קצר, נניח 5 מילישניות, ו-circuit breaker כדי שלא נחכה ל-Redis בכל בקשה.
 חיפוש: fail open עם מכסה מקומית, כי חשוב שהאתר יעבוד. הזמנה: fail closed, כי בוטים. SMS: fail closed, כי עולה כסף. שותפים: fail open.
 מכסה מקומית: כל שרת אוכף את המכסה חלקי מספר השרתים.
@@ -108,7 +116,8 @@ Latency: Redis באותו AZ, סקריפט קצר, timeout של 2–3 מיליש
 גדילה: המצב המשותף ומפתחות חמים נשברים ראשונים, לא שרתי האפליקציה.`,
   },
   {
-    id: "rl-design/medium", lesson: "rl-design", part: "practical", expected: MEDIUM,
+    // Missing: clarifying questions and assumptions, and the load estimate; "add shards" is the lesson's named mistake.
+    id: "rl-design/partial", lesson: "rl-design", part: "practical", expected: PARTIAL,
     answer: `אלגוריתמים: לתוסף Token Bucket כי יש פרצים, לארגונים Token Bucket משוקלל לפי מספר הקישורים, ל-login Sliding Log כי צריך דיוק.
 שכבות: חסימה לפי IP בשכבה החיצונית, אימות ב-gateway, ומכסות לפי חבילה בשירות.
 Redis: סקריפט Lua כדי שלא יהיה race בין השרתים, ו-Redis Cluster.

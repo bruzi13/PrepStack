@@ -94,7 +94,7 @@ describe("tests examine only what was taught", () => {
 });
 
 describe("grader calibration set", () => {
-  it("has a strong, a medium and a weak answer for every Rate Limiting lesson, each with a valid range and a real test", () => {
+  it("has a strong, a middle and a weak answer for every Rate Limiting lesson, each with a valid range and a real test", () => {
     for (const lesson of MODULE_ORDERS[0]) {
       const cases = MODULE_1_CASES.filter((item) => item.lesson === lesson);
       expect(cases.length, lesson).toBe(3);
