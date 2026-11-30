@@ -49,7 +49,7 @@ export const CLOSING_TITLE = "סיכום";
 export const sectionTitle = (key: StandardSectionKey) => LESSON_SECTIONS.find((section) => section.key === key)!.title;
 
 /** Words a learning goal may start with (the six abilities of "understanding"). */
-export const GOAL_VERBS = ["להסביר", "לנבא", "לנמק", "להפעיל", "להגדיר", "לכתוב", "לבחור", "לזהות", "למצוא", "להשוות", "להחליט", "לתכנן"];
+export const GOAL_VERBS = ["להסביר", "לנבא", "לנמק", "להפעיל", "להגדיר", "לכתוב", "לבחור", "לזהות", "למצוא", "להשוות", "להחליט", "לתכנן", "לחשב"];
 
 /** Teaching rules, shared by the AI prompt and the human doc. */
 export const TEACHING_RULES = [

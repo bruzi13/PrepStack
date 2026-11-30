@@ -16,7 +16,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         { key: "rl-algorithms", title: "חמשת האלגוריתמים: איך כל אחד סופר, ומה הוא מקריב", description: "Fixed Window, Sliding Window Log, Sliding Window Counter, Token Bucket ו-Leaky Bucket: Bursts, Fairness, Precision, Memory ו-Performance.", kind: "concept", minutes: 55, priority: 1 },
         { key: "rl-distributed", title: "Rate Limiting מבוזר עם Redis: race conditions, אטומיות ו-Lua", description: "Counters משותפים, Race Conditions בין שרתים, INCR/EXPIRE, Lua Scripts, שעונים, ו-Local + Global hybrid.", kind: "concept", minutes: 55, priority: 1 },
         { key: "rl-scale-failure", title: "כשה-limiter עצמו בבעיה: Redis איטי, Fail Open/Closed, מפתחות חמים ו-Multi-region", description: "Hot Keys ו-Bottlenecks ב-Redis, Sharding ו-Replication, מה קורה כש-Redis נופל, Fail Open מול Fail Closed, ו-Consistency בין Regions.", kind: "concept", minutes: 55, priority: 1 },
-        { key: "rl-design", title: "תרגיל: Distributed Rate Limiter ל-30,000+ RPS", description: "תכנון מלא: אלגוריתם, מיקום האכיפה, Storage, Consistency, Latency, Failure Handling ו-Scaling.", kind: "practical", minutes: 45, priority: 1 },
+        { key: "rl-design", title: "תרגיל תכנון: Distributed Rate Limiter מקצה לקצה", description: "תכנון מלא: אלגוריתם, מיקום האכיפה, Storage, Consistency, Latency, Failure Handling ו-Scaling.", kind: "practical", minutes: 75, priority: 1 },
       ],
     },
     {
@@ -74,7 +74,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
           { kind: "lesson", label: "Rate Limiting מבוזר עם Redis: race conditions, אטומיות ו-Lua (3 יחידות)", minutes: 55, ref: "rl-distributed" },
           { kind: "lesson", label: "כשה-limiter עצמו בבעיה: Redis איטי, Fail Open/Closed, מפתחות חמים (3 יחידות)", minutes: 55, ref: "rl-scale-failure" },
           { kind: "break", label: "הפסקה", minutes: 15 },
-          { kind: "exercise", label: "תרגיל: Rate Limiter ל-30K RPS (כתבו לפני שמסתכלים בכרטיסיות)", minutes: 45, ref: "rl-design" },
+          { kind: "exercise", label: "תרגיל תכנון: Rate Limiter מקצה לקצה (שיטה על מערכת לדוגמה, ואז 35 דקות כתיבה)", minutes: 75, ref: "rl-design" },
         ],
       },
       {
