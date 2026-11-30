@@ -8,7 +8,7 @@ import { RL_WHY } from "../shared/tracks/guardio/lessons/m1/rl-why";
 import { lessonScope } from "../netlify/functions/_services/gradingService";
 
 /** Lessons already rewritten to the standard. Each one joins this list when it is rewritten. */
-const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design"];
+const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design", "hs-latency-capacity"];
 
 describe("lessons written to the standard", () => {
   it.each(STANDARD_LESSONS)("%s passes the whole checklist", (key) => {
@@ -44,24 +44,32 @@ describe("lessons written to the standard", () => {
  * Test only what was taught: the terms each lesson introduces. A lesson's test (questions, rubric, exercise) may not
  * use a term that the track introduces only in a later lesson.
  */
-const MODULE_1_ORDER = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design"];
+const MODULE_ORDERS = [
+  ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design"],
+  ["hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design"],
+];
 const INTRODUCED_IN: Record<string, string[]> = {
   "rl-algorithms": ["token bucket", "leaky bucket", "sliding window", "fixed window", "אסימונ"],
   "rl-distributed": ["lua", "incr", "hash tag", "crossslot", "race condition"],
   "rl-scale-failure": ["circuit breaker", "fail open", "fail closed", "half-open", "crdt", "failover", "מצב מוגבל"],
+  "hs-scaling-lb": ["round robin", "least connections", "sticky session", "consistent hashing", "l7"],
+  "hs-caching": ["cache aside", "cache-aside", "write through", "write-through", "write behind", "write-behind", "stampede"],
+  "hs-overload": ["backpressure", "bulkhead", "graceful degradation"],
 };
 
 describe("tests examine only what was taught", () => {
-  it.each(MODULE_1_ORDER)("%s's test uses no term from a later lesson", (key) => {
+  const rewritten = MODULE_ORDERS.flat().filter((key) => STANDARD_LESSONS.includes(key));
+  it.each(rewritten)("%s's test uses no term from a later lesson", (key) => {
     const test = authoredTrackLessons("guardio")[key].test;
     const text = JSON.stringify([test.quiz, test.open_question, test.open_rubric, test.practical]).toLowerCase();
-    const later = MODULE_1_ORDER.slice(MODULE_1_ORDER.indexOf(key) + 1);
+    const order = MODULE_ORDERS.find((keys) => keys.includes(key))!;
+    const later = order.slice(order.indexOf(key) + 1);
     const leaks = later.flatMap((lesson) => (INTRODUCED_IN[lesson] ?? []).filter((term) => text.includes(term)).map((term) => `${term} (${lesson})`));
     expect(leaks).toEqual([]);
   });
 
   it("each later term really is taught in the lesson that introduces it", () => {
-    for (const [key, terms] of Object.entries(INTRODUCED_IN)) {
+    for (const [key, terms] of Object.entries(INTRODUCED_IN).filter(([lesson]) => STANDARD_LESSONS.includes(lesson))) {
       const lesson = JSON.stringify(authoredTrackLessons("guardio")[key].blocks).toLowerCase();
       for (const term of terms) expect(lesson, `${term} in ${key}`).toContain(term);
     }
