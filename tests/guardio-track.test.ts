@@ -66,6 +66,12 @@ describe("Guardio track content", () => {
     expect(critical.filter((key) => !scheduled.has(key))).toEqual([]);
   });
 
+  it("schedules every design exercise, whatever its priority", () => {
+    const scheduled = new Set(GUARDIO_TRACK.sprint.days.flatMap((day) => day.items.map((item) => item.ref)));
+    const exercises = [...metaByKey.values()].filter((meta) => meta.kind === "practical").map((meta) => meta.key);
+    expect(exercises.filter((key) => !scheduled.has(key))).toEqual([]);
+  });
+
   it("registers every lesson in the topic catalog migration (prep_topics.topic_key references the catalog)", async () => {
     const { readFileSync, readdirSync } = await import("node:fs");
     const sql = readdirSync("supabase/migrations").filter((file) => file.includes("authored_catalog"))
