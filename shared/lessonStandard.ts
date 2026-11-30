@@ -68,6 +68,7 @@ export const TEACHING_RULES = [
   "Bridge to what the learner already knows when it helps.",
   "Grade understanding, not keywords: a correct explanation in plain words with cause and effect is a full answer; a term dropped without explanation earns nothing.",
   "Lessons teach: hints and feedback are welcome. Mock interviews test: no hints toward the solution before the interview ends.",
+  "Test only what was taught: every test question, rubric criterion and exercise requirement comes from this lesson or an earlier one in the track. An idea from a later lesson is never required, and the score measures understanding and use of what was taught.",
 ];
 
 /** The standard as instructions for the AI lesson writer (lessonBody in netlify/functions/_lib/jobs.ts). */
@@ -87,4 +88,5 @@ export const FEEDBACK_STANDARD_PROMPT = `How to grade and give feedback (the lea
 - "improved_answer": the learner's OWN answer rewritten with the fixes, keeping their structure and words where possible, with every changed or added part in **bold**. Not a different answer.
 - "model_answer": a complete strong answer, for comparison.
 - "next_steps": 1-3 concrete things to practise, naming the lesson section to revisit.
+- Grade against what the lesson taught. Never require, or take points for missing, an idea the lesson did not teach; the model answer and the improved answer use only what was taught.
 - 85+ only if it would pass a real Mid/Senior backend interview: correct, explained with cause and effect, with trade-offs, and specific to the scenario. 70-84: right direction with real gaps. Below 40: would not pass. Direct and respectful; no empty praise, no criticism without a fix. Write in Hebrew; technical terms in English.`;

@@ -26,6 +26,7 @@ describe("GradingService", () => {
     const answered = await svc.complete("u1", { lessonId: "l1", kind: "quiz", submission: { answers: [0, 2, 0, 0], open: "my answer", exercise: "my design" }, minutes: 5 });
     expect(answered.score).toBe(74); // 0.2 * 50 + 0.4 * 80 + 0.4 * 80
     expect(grader.grade).toHaveBeenCalledTimes(2);
+    expect(grader.grade).toHaveBeenCalledWith(expect.objectContaining({ lesson: expect.objectContaining({ takeaways: [] }) }));
     expect(grader.grade).toHaveBeenCalledWith(expect.objectContaining({ kind: "practical", submission: { answer: "my design" } }));
     expect((answered.review as any).exercise.score).toBe(80);
 

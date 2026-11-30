@@ -316,6 +316,10 @@ ${gradingGuide[kind] ?? gradingGuide.practical}
 Topic: ${input.topic?.title}
 Learner level: ${input.profile?.level ?? "unknown"}, target role: ${input.profile?.role_title ?? "unknown"}
 
+What the lesson taught (the learner has studied this lesson and the ones before it, and nothing after it):
+${JSON.stringify(input.lesson ?? {})}
+Grade against the rubric and what the lesson taught. Never require, and never take points for missing, an idea the lesson did not teach; a correct idea beyond the lesson may earn credit, but its absence costs nothing. The model answer and the improved answer use only what the lesson taught. A high score means the learner understood and applied THIS lesson at the level of a real interview answer.
+
 Test:
 ${JSON.stringify(input.test)}
 

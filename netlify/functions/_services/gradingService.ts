@@ -27,6 +27,19 @@ export function testFor(test: Json, kind: string): Json {
 
 const answerText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+/**
+ * What the lesson taught, for the grader: the test is graded against this, so a learner is never marked down for an
+ * idea the lesson did not teach. Written lessons have learning goals; every lesson has its title and summary points.
+ */
+export function lessonScope(content: Json): Json {
+  const blocks: Json[] = Array.isArray(content?.blocks) ? content.blocks : [];
+  const goalsBlock = blocks.find((block) => block.section === "goals");
+  const goals = typeof goalsBlock?.md === "string"
+    ? goalsBlock.md.split("\n").filter((line: string) => line.startsWith("- ")).map((line: string) => line.slice(2))
+    : [];
+  return { title: content?.title ?? "", goals, takeaways: Array.isArray(content?.takeaways) ? content.takeaways : [] };
+}
+
 export class GradingService {
   constructor(private store: GradingStore, private grader: Grader) {}
 
@@ -39,7 +52,7 @@ export class GradingService {
 
     const context = (async () => ({ topic: { title: await this.store.topicTitle(lesson.topic_id) }, profile: learnerBrief(await this.store.learner(userId)) }))();
     const grade = async (kind: string = args.kind, part: Json = testFor(test, args.kind), submission: Json = args.submission) =>
-      this.grader.grade({ kind, ...(await context), test: part, submission });
+      this.grader.grade({ kind, ...(await context), lesson: lessonScope(lesson.content), test: part, submission });
 
     let score: number, review: Json | null = null, extra: string | undefined;
     if (args.kind === "quiz") {

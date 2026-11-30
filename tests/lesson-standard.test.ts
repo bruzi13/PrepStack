@@ -5,6 +5,7 @@ import { LESSON_STANDARD_VERSION } from "../shared/lessonStandard";
 import { combineQuizScore, quizShares } from "../shared/quizScoring";
 import { advance, initialState, send, sendMany, worstSpan } from "../src/features/lessons/simulators/rateLimiter";
 import { RL_WHY } from "../shared/tracks/guardio/lessons/m1/rl-why";
+import { lessonScope } from "../netlify/functions/_services/gradingService";
 
 /** Lessons already rewritten to the standard. Each one joins this list when it is rewritten. */
 const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design"];
@@ -36,6 +37,41 @@ describe("lessons written to the standard", () => {
     expect(RL_WHY.blocks.filter((block) => block.type === "unit")).toHaveLength(3);
     const titles = RL_WHY.blocks.filter((block) => block.type === "text").map((block) => block.title);
     expect(titles).toContain("מה קורה כשאין הגבלה"); // a natural heading, not "הבעיה: מה קורה בלי זה"
+  });
+});
+
+/**
+ * Test only what was taught: the terms each lesson introduces. A lesson's test (questions, rubric, exercise) may not
+ * use a term that the track introduces only in a later lesson.
+ */
+const MODULE_1_ORDER = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design"];
+const INTRODUCED_IN: Record<string, string[]> = {
+  "rl-algorithms": ["token bucket", "leaky bucket", "sliding window", "fixed window", "אסימונ"],
+  "rl-distributed": ["lua", "incr", "hash tag", "crossslot", "race condition"],
+  "rl-scale-failure": ["circuit breaker", "fail open", "fail closed", "half-open", "crdt", "failover", "מצב מוגבל"],
+};
+
+describe("tests examine only what was taught", () => {
+  it.each(MODULE_1_ORDER)("%s's test uses no term from a later lesson", (key) => {
+    const test = authoredTrackLessons("guardio")[key].test;
+    const text = JSON.stringify([test.quiz, test.open_question, test.open_rubric, test.practical]).toLowerCase();
+    const later = MODULE_1_ORDER.slice(MODULE_1_ORDER.indexOf(key) + 1);
+    const leaks = later.flatMap((lesson) => (INTRODUCED_IN[lesson] ?? []).filter((term) => text.includes(term)).map((term) => `${term} (${lesson})`));
+    expect(leaks).toEqual([]);
+  });
+
+  it("each later term really is taught in the lesson that introduces it", () => {
+    for (const [key, terms] of Object.entries(INTRODUCED_IN)) {
+      const lesson = JSON.stringify(authoredTrackLessons("guardio")[key].blocks).toLowerCase();
+      for (const term of terms) expect(lesson, `${term} in ${key}`).toContain(term);
+    }
+  });
+
+  it("the grader gets the lesson's goals and summary to grade against", () => {
+    const scope = lessonScope(RL_WHY as never);
+    expect(scope.goals).toHaveLength(5);
+    expect(scope.goals[0]).toMatch(/^להסביר/);
+    expect(scope.takeaways).toEqual(RL_WHY.takeaways);
   });
 });
 
