@@ -42,7 +42,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
       id: "m4", title: "מודול 4 · Databases Under Load", why: "רוב צווארי הבקבוק האמיתיים נגמרים בדאטהבייס. צפו לשאלות על אינדקסים, נעילות ו-Sharding.",
       lessons: [
         { key: "db-modeling", title: "SQL מול NoSQL, Indexes, N+1 ו-Connection Pooling", description: "בחירת Storage לפי Access Pattern, Data Modeling at Scale, אינדקסים, אופטימיזציית שאילתות ו-Connection Pools.", kind: "concept", minutes: 60, priority: 2 },
-        { key: "db-transactions", title: "Transactions, Isolation Levels ו-Locking", description: "אנומליות, רמות Isolation, Optimistic מול Pessimistic Locking ו-Deadlocks.", kind: "concept", minutes: 45, priority: 2 },
+        { key: "db-transactions", title: "Transactions, Isolation Levels ו-Locking", description: "אנומליות, רמות Isolation, Optimistic מול Pessimistic Locking ו-Deadlocks.", kind: "concept", minutes: 60, priority: 2 },
         { key: "db-scale", title: "Replication, Read Replicas, Sharding ו-Hot Partitions", description: "Replication lag, Read-your-writes, Partitioning, בחירת Shard Key, Hot Partitions ומודלי Consistency.", kind: "concept", minutes: 45, priority: 2 },
         { key: "db-design", title: "תרגיל: אחסון High-throughput לפלטפורמת אבטחה", description: "ארכיטקטורת נתונים לאירועי אבטחה: כתיבה מהירה, שאילתות לפי לקוח וזמן, ושמירה ארוכת טווח.", kind: "practical", minutes: 40, priority: 2 },
       ],
@@ -119,7 +119,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         items: [
           { kind: "review", label: "תרגול יומי ומחברת טעויות", minutes: 15 },
           { kind: "lesson", label: "SQL מול NoSQL, Indexes, N+1 ו-Connection Pooling (3 יחידות)", minutes: 60, ref: "db-modeling" },
-          { kind: "lesson", label: "Transactions, Isolation Levels ו-Locking", minutes: 35, ref: "db-transactions" },
+          { kind: "lesson", label: "Transactions, Isolation Levels ו-Locking (3 יחידות)", minutes: 60, ref: "db-transactions" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "lesson", label: "Replication, Read Replicas, Sharding ו-Hot Partitions", minutes: 35, ref: "db-scale" },
           { kind: "break", label: "הפסקה", minutes: 15 },

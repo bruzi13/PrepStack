@@ -8,7 +8,7 @@ import { RL_WHY } from "../shared/tracks/guardio/lessons/m1/rl-why";
 import { lessonScope } from "../netlify/functions/_services/gradingService";
 
 /** Lessons already rewritten to the standard. Each one joins this list when it is rewritten. */
-const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design", "hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design", "rel-queues", "rel-retries", "rel-resilience", "rel-design", "db-modeling"];
+const STANDARD_LESSONS = ["rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure", "rl-design", "hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design", "rel-queues", "rel-retries", "rel-resilience", "rel-design", "db-modeling", "db-transactions"];
 
 describe("lessons written to the standard", () => {
   it.each(STANDARD_LESSONS)("%s passes the whole checklist", (key) => {
@@ -59,7 +59,7 @@ const INTRODUCED_IN: Record<string, string[]> = {
   "hs-overload": ["backpressure", "bulkhead", "graceful degradation"],
   "rel-retries": ["idempotency key", "outbox"],
   "rel-resilience": ["fencing", "lease", "eventual consistency"],
-  "db-transactions": ["isolation level", "serializable", "optimistic locking", "deadlock", "for update"],
+  "db-transactions": ["repeatable read", "serializable", "optimistic locking", "deadlock", "for update"],
   "db-scale": ["shard key", "sharding", "replication lag"],
 };
 
