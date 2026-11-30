@@ -35,7 +35,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         { key: "rel-queues", title: "Queues ו-Event-driven: Workers, Consumer Groups ו-Delivery Semantics", description: "Sync מול Async, SQS/Kafka/RabbitMQ, Consumer Groups, At Most/At Least/Exactly Once וההסתייגויות, Dead Letter Queues.", kind: "concept", minutes: 60, priority: 1 },
         { key: "rel-retries", title: "Timeouts, Retries ו-Idempotency: לנסות שוב בלי לעשות פעמיים", description: "איך מנסים שוב בלי להפיל את המערכת, איך בוחרים Timeout, ואיך מוודאים שעיבוד כפול לא גורם נזק.", kind: "concept", minutes: 60, priority: 1 },
         { key: "rel-resilience", title: "כשלים חלקיים: Eventual Consistency, Leases ו-Observability", description: "בידוד כשלים, Eventual Consistency, תיאום מבוזר (Leases, Fencing) ו-Observability: Metrics, Tracing, Logging.", kind: "concept", minutes: 60, priority: 2 },
-        { key: "rel-design", title: "תרגיל: Event Pipeline אמין למיליוני אירועים ביום", description: "Pipeline שמעבד אירועי אבטחה, שורד נפילות של Workers ולא מאבד ולא מכפיל תוצאות.", kind: "practical", minutes: 40, priority: 1 },
+        { key: "rel-design", title: "תרגיל תכנון: Event Pipeline אמין למיליוני אירועים ביום", description: "Pipeline שמעבד אירועי אבטחה, שורד נפילות של Workers ולא מאבד ולא מכפיל תוצאות.", kind: "practical", minutes: 75, priority: 1 },
       ],
     },
     {
@@ -109,7 +109,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
           { kind: "lesson", label: "כשלים חלקיים: Eventual Consistency, Leases ו-Observability (3 יחידות)", minutes: 60, ref: "rel-resilience" },
           { kind: "lesson", label: "להגן על התכנון: Bottlenecks, כשלים ושאלות המשך", minutes: 30, ref: "sd-defend" },
           { kind: "break", label: "הפסקה", minutes: 15 },
-          { kind: "exercise", label: "תרגיל: Event Pipeline אמין", minutes: 35, ref: "rel-design" },
+          { kind: "exercise", label: "תרגיל תכנון: Event Pipeline אמין (שיטה על מערכת לדוגמה, ואז 35 דקות כתיבה)", minutes: 75, ref: "rel-design" },
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "interview", label: "סימולציה: Real-time Event Processing Pipeline", minutes: 45, ref: "guardio_event_pipeline" },
         ],
