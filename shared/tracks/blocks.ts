@@ -67,7 +67,7 @@ export interface Exercise { task: string; deliverable: string; rubric: string[] 
  * Weights: QUIZ_WEIGHTS in netlify/functions/_services/gradingService.ts (20% / 40% / 40%).
  */
 export const quizTest = (quiz: QuizQuestion[], openQuestion: string, openRubric: string, exercise?: Exercise): LessonTest =>
-  ({ ...EMPTY_TEST, type: "quiz", quiz, open_question: openQuestion, open_rubric: openRubric, ...(exercise ? { practical: exercise } : {}) });
+  ({ ...EMPTY_TEST, type: "quiz", quiz: spreadAnswers(quiz), open_question: openQuestion, open_rubric: openRubric, ...(exercise ? { practical: exercise } : {}) });
 
 /**
  * The lesson test (format of 2026-12-01): 8 multiple-choice questions on scenarios, and 3 short answers of one to
