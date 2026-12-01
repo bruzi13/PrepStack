@@ -13,7 +13,7 @@ Be concrete and accurate: prefer how things work in real production systems over
 Never invent facts about specific companies. If you are unsure of a detail, leave it out.`;
 
 const KINDS = ["concept", "coding", "design", "practical", "behavioral"] as const;
-const KIND_GUIDE = `Topic kinds: "concept" = understanding (tested by a quiz); "coding" = an algorithmic or implementation skill (tested by writing a function that runs against tests); "design" = architecture and system design (tested on an interactive architecture canvas); "practical" = hands-on craft such as writing a query, a config, a prompt, a tool definition, a review (tested by a written practical task); "behavioral" = interview stories and communication (tested by a written answer).`;
+const KIND_GUIDE = `Topic kinds: "concept" = understanding (tested by a quiz); "coding" = an algorithmic or implementation skill (tested by writing a function that runs against tests); "design" = architecture and system design (tested on an interactive architecture canvas); "practical" = applied judgment: diagnosing a problem, reviewing a design or a snippet, deciding how something should be set up, answered in words (tested by a written practical task, never by writing code, queries or commands); "behavioral" = interview stories and communication (tested by a written answer).`;
 
 const today = () => new Date().toISOString().slice(0, 10);
 const profileText = (profile: LooseJson = {}) => JSON.stringify(profile, null, 1);
@@ -185,7 +185,7 @@ const TEST_GUIDE: Record<string, string> = {
 - statement: Markdown with the task, 2 examples and constraints. hints: 2-3 hints from gentle to strong.
 Leave quiz, open_question, open_rubric, architecture and practical empty.`,
   architecture: `test.type = "architecture". Fill test.architecture with a system-design exercise on this topic that the learner solves on a drag-and-drop canvas (components such as Client, CDN, Load Balancer, API Gateway, Service, Cache, SQL DB, NoSQL DB, Queue, Stream, Object Storage, Search, Worker, LLM, Vector DB, Agent, MCP Server) plus written notes. prompt: the system to design, scoped to 15-20 minutes. requirements: 3-5 functional and non-functional requirements with numbers (QPS, data size, latency). constraints: 1-3. rubric: 5-6 dimensions with what a strong design shows for THIS problem. Leave quiz, open_question, open_rubric, code and practical empty.`,
-  practical: `test.type = "practical". Fill test.practical with one hands-on task the learner answers in writing in 10-15 minutes (write the query / config / prompt / tool definition / review / STAR answer). deliverable: exactly what to hand in. rubric: 4-6 concrete criteria. Leave quiz, open_question, open_rubric, code and architecture empty.`,
+  practical: `test.type = "practical". Fill test.practical with one applied task the learner answers in words in 10-15 minutes: a decision, a design, a diagnosis, a review of a given snippet, a prompt in plain language, or a STAR answer. Never ask the learner to write code, scripts, queries, configs or commands, or to recall exact syntax: they explain what they would do, in what order, and why. deliverable: exactly what to hand in. rubric: 4-6 concrete criteria. Leave quiz, open_question, open_rubric, code and architecture empty.`,
 };
 
 // The lesson body and its test are written by two parallel requests: one schema with every test type in it
@@ -314,7 +314,7 @@ export async function grade(input: LooseJson) {
     quiz: `Grade ONLY the open answer against the rubric (the multiple-choice part is scored separately). One dimension per idea in the rubric. An empty or off-topic answer is level 0 on every dimension.`,
     code: `The code was run against the tests; the results are given. Passing tests is 75% of the score (pass rate x 75). The other 25 points: complexity versus the best reasonable solution, readability, edge-case handling. Dimensions: נכונות, סיבוכיות, קריאות. For code, the score field is used as is; set each level to match its dimension.`,
     architecture: `Grade the design like a senior system-design interviewer. The submission is the canvas (components and the connections between them) plus the learner's notes. Use the rubric dimensions given in the test. Look for: unmet requirements, single points of failure, a data store that does not fit the access pattern, missing caching/queueing where the numbers demand it, components that are present but connected wrongly or serve no purpose, unjustified over-engineering. Say what is good as specifically as what is flawed. An almost empty canvas is level 0-1 on every dimension.`,
-    practical: `Grade the written deliverable against the rubric criteria; one dimension per criterion. Check correctness line by line where it is code, a query or a config.`,
+    practical: `Grade the written deliverable against the rubric criteria; one dimension per criterion. Judge the ideas; when the learner chose to include code, a query or a config, judge what it expresses, never its syntax.`,
   };
   return askJson({
     system: BASE,

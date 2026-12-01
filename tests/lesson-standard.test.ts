@@ -93,6 +93,21 @@ describe("tests examine only what was taught", () => {
   });
 });
 
+describe("understanding, not syntax", () => {
+  it.each(MODULE_ORDERS.flat().concat("final-exam"))("%s's test never asks the learner to write code, scripts, queries or commands", (key) => {
+    const test = authoredTrackLessons("guardio")[key].test;
+    const asks = JSON.stringify([test.practical?.task, test.practical?.deliverable, test.open_question]);
+    expect(asks).not.toMatch(/פסאודו-קוד|ב-Lua:|אפשר SQL|כתבו (?:קוד|סקריפט|שאילתה|פקודה)|עם קוד/);
+  });
+
+  it("no learning goal is about writing code", () => {
+    for (const [key, lesson] of Object.entries(authoredTrackLessons("guardio"))) {
+      const goals = lesson.blocks.find((block) => block.section === "goals");
+      if (goals?.type === "text") expect(goals.md, key).not.toMatch(/^- לכתוב/m);
+    }
+  });
+});
+
 describe("grader calibration set", () => {
   it("has a strong, a middle and a weak answer for every Rate Limiting lesson, each with a valid range and a real test", () => {
     for (const lesson of MODULE_ORDERS[0]) {

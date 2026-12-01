@@ -26,7 +26,7 @@ export const LESSON_SECTIONS: LessonSection[] = [
   { key: "how", title: "איך זה עובד",
     purpose: "The mechanism step by step from the simplest version to the real one, one new idea at a time. Ask the learner to predict before revealing; anything that changes over time is shown as advancing steps or a simulator." },
   { key: "use", title: "איך משתמשים בזה בפועל",
-    purpose: "Mandatory and hands-on: where it sits, what you configure or write (real commands, config or code, each line explained), what the client sees, one request before and after; then a worked example and a similar one the learner completes, or a find-the-bug." },
+    purpose: "Mandatory and concrete, but about understanding, not syntax: where it sits in the system, what is configured and what that does, what the client sees, one request before and after. Real code or config may be shown to make it concrete, each line explained in words; the learner is never asked to write or memorize it. Then a worked example and a similar decision the learner makes, or a find-the-bug whose bug is a reasoning mistake (an order of steps, a missing atomic step), never a syntax error." },
   { key: "example", title: "דוגמה מהעולם האמיתי",
     purpose: "One realistic system end to end, with the decisions and why." },
   { key: "pitfalls", title: "טעויות נפוצות ומקרי קצה",
@@ -49,7 +49,7 @@ export const CLOSING_TITLE = "סיכום";
 export const sectionTitle = (key: StandardSectionKey) => LESSON_SECTIONS.find((section) => section.key === key)!.title;
 
 /** Words a learning goal may start with (the six abilities of "understanding"). */
-export const GOAL_VERBS = ["להסביר", "לנבא", "לנמק", "להפעיל", "להגדיר", "לכתוב", "לבחור", "לזהות", "למצוא", "להשוות", "להחליט", "לתכנן", "לחשב"];
+export const GOAL_VERBS = ["להסביר", "לנבא", "לנמק", "להפעיל", "להגדיר", "לבחור", "לזהות", "למצוא", "להשוות", "להחליט", "לתכנן", "לחשב"];
 
 /** Teaching rules, shared by the AI prompt and the human doc. */
 export const TEACHING_RULES = [
@@ -68,6 +68,7 @@ export const TEACHING_RULES = [
   "Bridge to what the learner already knows when it helps.",
   "Grade understanding, not keywords: a correct explanation in plain words with cause and effect is a full answer; a term dropped without explanation earns nothing.",
   "Lessons teach: hints and feedback are welcome. Mock interviews test: no hints toward the solution before the interview ends.",
+  "Understanding, not syntax: the learner learns what a mechanism does, why and at what price, not how to type it. No lesson, exercise or test asks the learner to write code, scripts, commands or queries, or to remember exact syntax; they explain, predict, choose and design in words. Code shown in a lesson only illustrates.",
   "Test only what was taught: every test question, rubric criterion and exercise requirement comes from this lesson or an earlier one in the track. An idea from a later lesson is never required, and the score measures understanding and use of what was taught.",
 ];
 
@@ -88,6 +89,7 @@ export const FEEDBACK_STANDARD_PROMPT = `How to grade and give feedback (the lea
 - "improved_answer": the learner's OWN answer rewritten with the fixes, keeping their structure and words where possible, with every changed or added part in **bold**. Not a different answer.
 - "model_answer": a complete strong answer, for comparison.
 - "next_steps": 1-3 concrete things to practise, naming the lesson section to revisit.
+- Never require code, commands, queries or exact syntax. Describing the mechanism in words (what happens, in which order, what makes it atomic) earns full credit; code is optional, and its syntax is never graded, only the idea it expresses.
 - Grade against what the lesson taught. Never require, or take points for missing, an idea the lesson did not teach; the model answer and the improved answer use only what was taught.
 - Scoring is per criterion, on a level, and the code computes the score from the levels. One dimension per rubric criterion (or per numbered idea in the rubric). For each, pick a level:
   4 = complete and correct, as a good Mid-level interview answer would say it.
