@@ -92,7 +92,7 @@ describe("tests examine only what was taught", () => {
 });
 
 /** Lessons whose test is in the format of 2026-12-01 (8 multiple choice + 3 short, or the canvas + 3 short). */
-const NEW_TEST_FORMAT = ["hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design", "rel-queues", "rel-retries", "rel-resilience", "rel-design", "sd-method", "sd-defend", "db-modeling", "db-transactions", "db-scale", "db-design", "rl-why", "rl-algorithms", "rl-distributed"];
+const NEW_TEST_FORMAT = ["hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design", "rel-queues", "rel-retries", "rel-resilience", "rel-design", "sd-method", "sd-defend", "db-modeling", "db-transactions", "db-scale", "db-design", "rl-why", "rl-algorithms", "rl-distributed", "rl-scale-failure"];
 
 describe("the test format of 2026-12-01", () => {
   it.each(NEW_TEST_FORMAT)("%s's test is short, and its multiple choice gives nothing away", (key) => {
