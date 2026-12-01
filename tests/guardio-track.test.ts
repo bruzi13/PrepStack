@@ -47,6 +47,9 @@ describe("Guardio track content", () => {
         expect(content.test.open_question.length).toBeGreaterThan(20);
         expect(content.test.open_rubric.length).toBeGreaterThan(20);
       }
+    } else if (content.test.type === "architecture") {
+      expect(content.test.architecture.requirements.length).toBeGreaterThanOrEqual(3);
+      expect(content.test.architecture.rubric.length).toBeGreaterThanOrEqual(4);
     } else {
       expect(content.test.practical.task.length).toBeGreaterThan(100);
       expect(content.test.practical.rubric.length).toBeGreaterThanOrEqual(4);

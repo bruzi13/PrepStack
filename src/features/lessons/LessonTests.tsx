@@ -71,7 +71,7 @@ export function ArchitectureTestView({ test, shortQuestions = [], onSubmit }: { 
   return (
     <div>
       <div className="card">
-        <h3>{test.prompt}</h3>
+        <p className="q-title">{test.prompt}</p>
         <div className="grid2">
           <div><h4>דרישות</h4><ul>{test.requirements.map((requirement, index) => <li key={index}>{requirement}</li>)}</ul></div>
           {test.constraints.length > 0 && <div><h4>אילוצים</h4><ul>{test.constraints.map((constraint, index) => <li key={index}>{constraint}</li>)}</ul></div>}

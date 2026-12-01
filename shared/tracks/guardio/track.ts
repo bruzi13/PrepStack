@@ -26,7 +26,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         { key: "hs-scaling-lb", title: "Scaling ו-Load Balancing: איך שרתים באמת חולקים עבודה", description: "Horizontal מול Vertical, אלגוריתמי Load Balancing, L4 מול L7, Stateless ו-Sticky Sessions, Auto Scaling, API Gateway, Reverse Proxy ו-CDN.", kind: "concept", minutes: 55, priority: 1 },
         { key: "hs-caching", title: "Caching בסקייל: אסטרטגיות, Invalidation ו-Stampede", description: "Cache Aside, Write Through, Write Behind, Invalidation, TTL, Cache Stampede, Hot Keys ו-Thundering Herd.", kind: "concept", minutes: 60, priority: 1 },
         { key: "hs-overload", title: "עומס יתר: Backpressure, Load Shedding ו-Graceful Degradation", description: "מה עושים כשהביקוש גדול מהקיבולת, איך מזהים Bottleneck ואיך נכשלים בצורה מבוקרת.", kind: "concept", minutes: 60, priority: 1 },
-        { key: "hs-design", title: "תרגיל תכנון: API ל-50,000 בקשות בשנייה עם latency נמוך", description: "תכנון API לבדיקת מוניטין של URL בסקייל גבוה, עם הערכת קיבולת, Caching ותוכנית לעומס יתר.", kind: "practical", minutes: 75, priority: 1 },
+        { key: "hs-design", title: "תרגיל תכנון: API ל-50,000 בקשות בשנייה עם latency נמוך", description: "תכנון API לבדיקת מוניטין של URL בסקייל גבוה, עם הערכת קיבולת, Caching ותוכנית לעומס יתר.", kind: "design", minutes: 75, priority: 1 },
       ],
     },
     {

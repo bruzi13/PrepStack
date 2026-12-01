@@ -13,6 +13,7 @@ ${rows.join(",\n")}
 on conflict (topic_key) do update set title = excluded.title, description = excluded.description, kind = excluded.kind, origin = 'authored';
 
 -- Learners' topics copy the title when they join the track; keep them in step with the lessons.
-update public.prep_topics t set title = c.title, description = c.description
+update public.prep_topics t set title = c.title, description = c.description, kind = c.kind
 from public.prep_topic_catalog c
-where t.topic_key = c.topic_key and c.origin = 'authored' and (t.title is distinct from c.title or t.description is distinct from c.description);`);
+where t.topic_key = c.topic_key and c.origin = 'authored'
+  and (t.title is distinct from c.title or t.description is distinct from c.description or t.kind is distinct from c.kind);`);
