@@ -26,13 +26,11 @@ describe("lessons written to the standard", () => {
     }
   });
 
-  it("the test has all three parts: multiple choice, an open explanation and an application exercise", () => {
+  it("the lesson test is 8 multiple-choice questions and 3 short answers, weighted 50/50", () => {
     const test = RL_WHY.test;
-    expect(test.quiz.length).toBeGreaterThanOrEqual(5);
-    expect(test.open_question.length).toBeGreaterThan(50);
-    expect(test.practical.task.length).toBeGreaterThan(200);
-    expect(test.practical.rubric.length).toBeGreaterThanOrEqual(4);
-    expect(quizShares(test)).toEqual({ choice: 0.2, open: 0.4, exercise: 0.4 });
+    expect(test.quiz.length).toBe(8);
+    expect(test.short?.length).toBe(3);
+    expect(quizShares(test)).toEqual({ choice: 0.5, short: 0.5 });
   });
 
   it("splits a long lesson into units and lets parts flow without the standard heading", () => {
@@ -94,7 +92,7 @@ describe("tests examine only what was taught", () => {
 });
 
 /** Lessons whose test is in the format of 2026-12-01 (8 multiple choice + 3 short, or the canvas + 3 short). */
-const NEW_TEST_FORMAT = ["hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design", "rel-queues", "rel-retries", "rel-resilience", "rel-design", "sd-method", "sd-defend", "db-modeling", "db-transactions", "db-scale", "db-design"];
+const NEW_TEST_FORMAT = ["hs-latency-capacity", "hs-scaling-lb", "hs-caching", "hs-overload", "hs-design", "rel-queues", "rel-retries", "rel-resilience", "rel-design", "sd-method", "sd-defend", "db-modeling", "db-transactions", "db-scale", "db-design", "rl-why"];
 
 describe("the test format of 2026-12-01", () => {
   it.each(NEW_TEST_FORMAT)("%s's test is short, and its multiple choice gives nothing away", (key) => {

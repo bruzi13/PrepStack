@@ -9,6 +9,7 @@ import { grade } from "../netlify/functions/_lib/jobs";
 import { lessonScope, scoreByLevels } from "../netlify/functions/_services/gradingService";
 import { authoredTrackLessons } from "../shared/tracks/authored";
 import { MODULE_1_CASES, type CalibrationCase } from "./grader-calibration/module1";
+import { MODULE_1_EXERCISES } from "./grader-calibration/module1-exercises";
 
 /** The grader input for one case, exactly as the grading service builds it. */
 export function graderInput(item: CalibrationCase) {
@@ -19,7 +20,7 @@ export function graderInput(item: CalibrationCase) {
     topic: { title: lesson.title },
     profile: { level: "mid", role_title: "Backend developer" },
     lesson: lessonScope(lesson as never),
-    test: lesson.test.practical,
+    test: MODULE_1_EXERCISES[item.lesson],
     submission: { answer: item.answer },
   };
 }
