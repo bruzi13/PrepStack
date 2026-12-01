@@ -44,7 +44,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         { key: "db-modeling", title: "SQL מול NoSQL, Indexes, N+1 ו-Connection Pooling", description: "בחירת Storage לפי Access Pattern, Data Modeling at Scale, אינדקסים, אופטימיזציית שאילתות ו-Connection Pools.", kind: "concept", minutes: 60, priority: 2 },
         { key: "db-transactions", title: "Transactions, Isolation Levels ו-Locking", description: "אנומליות, רמות Isolation, Optimistic מול Pessimistic Locking ו-Deadlocks.", kind: "concept", minutes: 60, priority: 2 },
         { key: "db-scale", title: "Replication, Read Replicas, Sharding ו-Hot Partitions", description: "Replication lag, Read-your-writes, Partitioning, בחירת Shard Key, Hot Partitions ומודלי Consistency.", kind: "concept", minutes: 60, priority: 2 },
-        { key: "db-design", title: "תרגיל תכנון: ארכיטקטורת נתונים High-throughput לפלטפורמת אבטחה", description: "ארכיטקטורת נתונים לאירועי אבטחה: כתיבה מהירה, שאילתות לפי לקוח וזמן, ושמירה ארוכת טווח.", kind: "practical", minutes: 75, priority: 2 },
+        { key: "db-design", title: "תרגיל תכנון: ארכיטקטורת נתונים High-throughput לפלטפורמת אבטחה", description: "ארכיטקטורת נתונים לאירועי אבטחה: כתיבה מהירה, שאילתות לפי לקוח וזמן, ושמירה ארוכת טווח.", kind: "design", minutes: 75, priority: 2 },
       ],
     },
     {
