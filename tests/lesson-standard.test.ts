@@ -57,7 +57,7 @@ const INTRODUCED_IN: Record<string, string[]> = {
   "rl-algorithms": ["token bucket", "leaky bucket", "sliding window", "fixed window", "אסימונ"],
   "rl-distributed": ["lua", "incr", "hash tag", "crossslot", "race condition"],
   "rl-scale-failure": ["circuit breaker", "fail open", "fail closed", "half-open", "crdt", "failover", "מצב מוגבל"],
-  "hs-scaling-lb": ["round robin", "least outstanding", "sticky session", "consistent hashing", "power of two"],
+  "hs-scaling-lb": ["round robin", "least outstanding", "sticky session", "consistent hashing"],
   "hs-caching": ["cache-aside", "write-through", "write-behind", "stampede", "negative caching"],
   "hs-overload": ["backpressure", "bulkhead", "graceful degradation"],
   "rel-retries": ["idempotency key", "outbox"],
@@ -94,7 +94,7 @@ describe("tests examine only what was taught", () => {
 });
 
 /** Lessons whose test is in the format of 2026-12-01 (8 multiple choice + 3 short, or the canvas + 3 short). */
-const NEW_TEST_FORMAT = ["hs-latency-capacity"];
+const NEW_TEST_FORMAT = ["hs-latency-capacity", "hs-scaling-lb"];
 
 describe("the test format of 2026-12-01", () => {
   it.each(NEW_TEST_FORMAT)("%s's test is short, and its multiple choice gives nothing away", (key) => {
