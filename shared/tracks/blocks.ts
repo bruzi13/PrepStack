@@ -8,6 +8,10 @@ import { GOAL_VERBS, LESSON_SECTIONS, LESSON_STANDARD_VERSION, sectionTitle, typ
 const EMPTY_BLOCK: Omit<LessonBlock, "type"> = { title: "", md: "", mermaid: "", question: "", options: [], answer: 0, explain: "", steps: [], cards: [] };
 
 export const text = (title: string, md: string): LessonBlock => ({ ...EMPTY_BLOCK, type: "text", title, md });
+
+/** Depth beyond the interview at the target level (an implementation detail, a rare case, an advanced technique):
+ *  shown collapsed as "להעמקה", never tested, and not counted as reading time between interactions. */
+export const deeper = (title: string, md: string): LessonBlock => ({ ...EMPTY_BLOCK, type: "text", title, md, deep: true });
 export const example = (title: string, md: string): LessonBlock => ({ ...EMPTY_BLOCK, type: "example", title, md });
 export const diagram = (title: string, mermaid: string, md = ""): LessonBlock => ({ ...EMPTY_BLOCK, type: "diagram", title, mermaid, md });
 
@@ -205,6 +209,7 @@ export function checkStandardLesson(content: LessonContent): string[] {
   let run = 0;
   for (const block of blocks.slice(at("problem"), at("example"))) {
     if (INTERACTIVE.has(block.type) || block.type === "unit") { run = 0; continue; }
+    if (block.deep) continue;
     run += words(block);
     if (run > MAX_WORDS_WITHOUT_INTERACTION) { problems.push(`more than ${MAX_WORDS_WITHOUT_INTERACTION} words without an interaction, at "${block.title}"`); run = 0; }
   }

@@ -119,6 +119,8 @@ export interface LessonBlock {
   ideas?: string[];
   /** "sim": which simulator. */
   sim?: string;
+  /** Beyond what an interview at the target level expects: shown collapsed, as "להעמקה", and never tested. */
+  deep?: boolean;
   /** Written lessons: which part of the lesson standard this block belongs to (not shown; the checker reads it). */
   section?: string;
 }

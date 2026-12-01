@@ -68,6 +68,7 @@ export const TEACHING_RULES = [
   "Bridge to what the learner already knows when it helps.",
   "Grade understanding, not keywords: a correct explanation in plain words with cause and effect is a full answer; a term dropped without explanation earns nothing.",
   "Lessons teach: hints and feedback are welcome. Mock interviews test: no hints toward the solution before the interview ends.",
+  "Depth where it counts. Every idea passes two questions: would a Mid-level backend interviewer expect the learner to explain it, and does it change a design decision? The core (the 3-5 learning goals) is taught deeply: why, how, at what price, with practice. Context the core needs gets a sentence or two. Implementation details, rare edge cases and advanced techniques go into a collapsed \"להעמקה\" block or out of the lesson, and are never tested. A new term enters only if a decision later in the lesson uses it: about 8 new terms per lesson at most.",
   "Understanding, not syntax: the learner learns what a mechanism does, why and at what price, not how to type it. No lesson, exercise or test asks the learner to write code, scripts, commands or queries, or to remember exact syntax; they explain, predict, choose and design in words. Code shown in a lesson only illustrates.",
   "Test only what was taught: every test question, rubric criterion and exercise requirement comes from this lesson or an earlier one in the track. An idea from a later lesson is never required, and the score measures understanding and use of what was taught.",
 ];

@@ -34,7 +34,13 @@ export function LessonBlockView({ block }: { block: LessonBlock }) {
         <div className="cards">{block.cards.map((card, index) => <Flashcard key={index} question={card.q} answer={card.a} />)}</div>
       </div>
     );
-    default: return (
+    default: if (block.deep) return (
+      <details className="card block deep">
+        <summary><b>להעמקה (לא במבחן){block.title ? `: ${block.title}` : ""}</b></summary>
+        <Markdown>{block.md}</Markdown>
+      </details>
+    );
+    return (
       <div className={`card block ${block.type}`}>
         {block.title && <h3>{block.title}</h3>}
         {block.type === "diagram" && block.mermaid && <Diagram code={block.mermaid} />}
