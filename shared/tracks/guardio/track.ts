@@ -16,7 +16,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
         { key: "rl-algorithms", title: "חמשת האלגוריתמים: איך כל אחד סופר, ומה הוא מקריב", description: "Fixed Window, Sliding Window Log, Sliding Window Counter, Token Bucket ו-Leaky Bucket: Bursts, Fairness, Precision, Memory ו-Performance.", kind: "concept", minutes: 55, priority: 1 },
         { key: "rl-distributed", title: "Rate Limiting מבוזר עם Redis: race conditions, אטומיות ו-Lua", description: "Counters משותפים, Race Conditions בין שרתים, INCR/EXPIRE, Lua Scripts, שעונים, ו-Local + Global hybrid.", kind: "concept", minutes: 55, priority: 1 },
         { key: "rl-scale-failure", title: "כשה-limiter עצמו בבעיה: Redis איטי, Fail Open/Closed, מפתחות חמים ו-Multi-region", description: "Hot Keys ו-Bottlenecks ב-Redis, Sharding ו-Replication, מה קורה כש-Redis נופל, Fail Open מול Fail Closed, ו-Consistency בין Regions.", kind: "concept", minutes: 55, priority: 1 },
-        { key: "rl-design", title: "תרגיל תכנון: Distributed Rate Limiter מקצה לקצה", description: "תכנון מלא: אלגוריתם, מיקום האכיפה, Storage, Consistency, Latency, Failure Handling ו-Scaling.", kind: "practical", minutes: 75, priority: 1 },
+        { key: "rl-design", title: "תרגיל תכנון: Distributed Rate Limiter מקצה לקצה", description: "תכנון מלא: אלגוריתם, מיקום האכיפה, Storage, Consistency, Latency, Failure Handling ו-Scaling.", kind: "design", minutes: 75, priority: 1 },
       ],
     },
     {
