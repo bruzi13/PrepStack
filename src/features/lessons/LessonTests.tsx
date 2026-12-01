@@ -6,6 +6,9 @@ import { ArchCanvas } from "@/components/ArchCanvas";
 import { Markdown } from "@/components/ui";
 
 const MIN_DESIGN_COMPONENTS = 2;
+
+/** About 45 seconds per multiple-choice question and 90 per short answer, rounded to 5 minutes. */
+const estimatedMinutes = (choiceCount: number, shortCount: number) => Math.max(5, Math.round((choiceCount * 0.75 + shortCount * 1.5) / 5) * 5);
 const MIN_PRACTICAL_ANSWER_LENGTH = 20;
 
 /** Short answers: one decision and its reason, in one to three sentences each. */
@@ -37,7 +40,7 @@ export function QuizTest({ test, onSubmit }: { test: LessonTest; onSubmit: (answ
   return (
     <div>
       {hasExercise && <p className="muted">שלושה חלקים: שאלות אמריקאיות (20%), הסבר במילים שלך (40%) ותרגיל יישום (40%).</p>}
-      {hasShort && <p className="muted">שני חלקים: {test.quiz.length} שאלות אמריקאיות (50%) ו-{test.short!.length} שאלות קצרות (50%). בערך 10 דקות.</p>}
+      {hasShort && <p className="muted">שני חלקים: {test.quiz.length} שאלות אמריקאיות (50%) ו-{test.short!.length} שאלות קצרות (50%). בערך {estimatedMinutes(test.quiz.length, test.short!.length)} דקות.</p>}
       {test.quiz.map((question, questionIndex) => (
         <div key={questionIndex} className="card">
           <p className="q-title">{questionIndex + 1}. {question.question}</p>

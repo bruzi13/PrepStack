@@ -20,7 +20,7 @@ insert into public.prep_topic_catalog (topic_key, title, description, kind, orig
   ('authored/guardio/db-design', 'תרגיל תכנון: ארכיטקטורת נתונים High-throughput לפלטפורמת אבטחה', 'ארכיטקטורת נתונים לאירועי אבטחה: כתיבה מהירה, שאילתות לפי לקוח וזמן, ושמירה ארוכת טווח.', 'design', 'authored'),
   ('authored/guardio/sd-method', 'שיטת העבודה בראיון System Design: מהבהרה ועד ארכיטקטורה', 'עשרת השלבים: שאלות הבהרה, Functional ו-Non-functional Requirements, Capacity Estimation, High-level Architecture, רכיבים ו-Data Flow. עם תשובות חלשות מול חזקות.', 'concept', 'authored'),
   ('authored/guardio/sd-defend', 'להגן על התכנון: Bottlenecks, כשלים ושאלות המשך', 'איך מזהים את החלק המסוכן בתכנון, מנתחים תרחישי כשל, מציגים Trade-offs ועונים כשהמראיין משנה דרישות.', 'concept', 'authored'),
-  ('authored/guardio/final-exam', 'מבחן מסכם: High Scale Backend ברמת Mid/Senior', 'שאלות הבנה, ארכיטקטורה, בחירת פתרון לפי אילוצים, Bottlenecks, תרחישי כשל ותרחיש System Design מלא.', 'practical', 'authored')
+  ('authored/guardio/final-exam', 'מבחן מסכם: High Scale Backend ברמת Mid/Senior', 'שאלות הבנה, ארכיטקטורה, בחירת פתרון לפי אילוצים, Bottlenecks, תרחישי כשל ותרחיש System Design מלא.', 'concept', 'authored')
 on conflict (topic_key) do update set title = excluded.title, description = excluded.description, kind = excluded.kind, origin = 'authored';
 
 -- Learners' topics copy the title when they join the track; keep them in step with the lessons.

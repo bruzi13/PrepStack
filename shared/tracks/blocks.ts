@@ -224,16 +224,16 @@ const MAX_SHORT_MODEL_WORDS = 70;
  * The test format of 2026-12-01: a lesson test is 8 multiple-choice questions and 3 short answers; a design test is
  * the canvas and 3 short answers. Returns what is missing, like checkStandardLesson.
  */
-export function checkLessonTest(test: LessonTest): string[] {
+export function checkLessonTest(test: LessonTest, size: { quiz: number; short: number } = { quiz: 8, short: 3 }): string[] {
   const problems: string[] = [];
   const shortQuestions = test.short ?? [];
-  if (shortQuestions.length !== 3) problems.push(`3 short questions (found ${shortQuestions.length})`);
+  if (shortQuestions.length !== size.short) problems.push(`${size.short} short questions (found ${shortQuestions.length})`);
   for (const question of shortQuestions) {
     if (!question.look_for.trim() || !question.model.trim()) problems.push(`what a full answer holds and a model answer: "${question.question.slice(0, 50)}"`);
     if (question.model.split(/\s+/).length > MAX_SHORT_MODEL_WORDS) problems.push(`a model answer of 1-3 sentences: "${question.question.slice(0, 50)}"`);
   }
   if (test.type === "quiz") {
-    if (test.quiz.length !== 8) problems.push(`8 multiple-choice questions (found ${test.quiz.length})`);
+    if (test.quiz.length !== size.quiz) problems.push(`${size.quiz} multiple-choice questions (found ${test.quiz.length})`);
     // Strictly the longest: a tie gives nothing away.
     const longestRight = test.quiz.filter((question) =>
       question.options.every((option, index) => index === question.answer || option.length < question.options[question.answer].length)).length;

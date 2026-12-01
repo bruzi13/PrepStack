@@ -57,7 +57,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
     {
       id: "exam", title: "מבחן מסכם", why: "בודק הבנה אמיתית: בחירה לפי אילוצים, זיהוי Bottlenecks, ניתוח כשלים ותרחיש System Design.",
       lessons: [
-        { key: "final-exam", title: "מבחן מסכם: High Scale Backend ברמת Mid/Senior", description: "שאלות הבנה, ארכיטקטורה, בחירת פתרון לפי אילוצים, Bottlenecks, תרחישי כשל ותרחיש System Design מלא.", kind: "practical", minutes: 70, priority: 1 },
+        { key: "final-exam", title: "מבחן מסכם: High Scale Backend ברמת Mid/Senior", description: "שאלות הבנה, ארכיטקטורה, בחירת פתרון לפי אילוצים, Bottlenecks, תרחישי כשל ותרחיש System Design מלא.", kind: "concept", minutes: 45, priority: 1 },
       ],
     },
   ],
@@ -123,7 +123,7 @@ export const GUARDIO_TRACK: AuthoredTrack = {
           { kind: "break", label: "הפסקה", minutes: 15 },
           { kind: "lesson", label: "Replication, Read Replicas, Sharding ו-Hot Partitions (3 יחידות)", minutes: 60, ref: "db-scale" },
           { kind: "break", label: "הפסקה", minutes: 15 },
-          { kind: "exam", label: "מבחן מסכם (בלי לחזור לשיעורים באמצע)", minutes: 70, ref: "final-exam" },
+          { kind: "exam", label: "מבחן מסכם: 12 שאלות אמריקאיות ו-4 שאלות קצרות (בלי לחזור לשיעורים באמצע)", minutes: 45, ref: "final-exam" },
         ],
       },
       {

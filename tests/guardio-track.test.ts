@@ -42,7 +42,7 @@ describe("Guardio track content", () => {
     if (content.test.type === "quiz") {
       expect(content.test.quiz.length).toBeGreaterThanOrEqual(5);
       for (const question of content.test.quiz) expect(question.answer).toBeLessThan(question.options.length);
-      if (content.test.short?.length) expect(content.test.short.length).toBe(3); // format of 2026-12-01
+      if (content.test.short?.length) expect(content.test.short.length).toBe(key === GUARDIO_TRACK.examKey ? 4 : 3); // format of 2026-12-01
       else {
         expect(content.test.open_question.length).toBeGreaterThan(20);
         expect(content.test.open_rubric.length).toBeGreaterThan(20);
