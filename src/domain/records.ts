@@ -131,9 +131,13 @@ export interface CodeTest {
 }
 export interface ArchitectureTest { prompt: string; requirements: string[]; constraints: string[]; rubric: { dimension: string; look_for: string }[] }
 export interface PracticalTest { task: string; deliverable: string; rubric: string[] }
+/** A question answered in one to three sentences: one decision and its reason. */
+export interface ShortQuestion { question: string; look_for: string; model: string }
 export interface LessonTest {
   type: TestType; quiz: QuizQuestion[]; open_question: string; open_rubric: string; code: CodeTest;
   architecture: ArchitectureTest; practical: PracticalTest;
+  /** Short answers (test format of 2026-12-01): with the multiple choice in a lesson test, or with the canvas in a design test. */
+  short?: ShortQuestion[];
 }
 export interface LessonContent {
   title: string; intro: string; blocks: LessonBlock[]; takeaways: string[]; interview_tips: string[]; test: LessonTest;
@@ -158,6 +162,8 @@ export interface GradingReview {
   dimensions: { name: string; level?: number; score: number; comment: string }[]; model_answer: string; next_steps: string[];
   /** Quiz tests with an application exercise: the open answer's review is the main one, this is the exercise's. */
   exercise?: GradingReview;
+  /** The short answers of a design test (test format of 2026-12-01), graded apart from the canvas. */
+  short?: GradingReview;
   /** After a re-check: the score breakdown line, and the score before it. */
   extra?: string; previous_score?: number; regraded_at?: string;
 }

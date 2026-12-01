@@ -119,6 +119,7 @@ export function GradingReviewView({ review, score, extra }: { review: GradingRev
         {review!.verdict && <section className="review-part"><h3>ההסבר במילים שלך · {review!.score}</h3><p>{review!.verdict}</p><ReviewBody review={review!} /></section>}
         <section className="review-part"><h3>תרגיל היישום · {exercise.score}</h3><p>{exercise.verdict}</p><ReviewBody review={exercise} /></section>
       </> : review && <ReviewBody review={review} />}
+      {review?.short && <section className="review-part"><h3>התשובות הקצרות · {review.short.score}</h3><p>{review.short.verdict}</p><ReviewBody review={review.short} /></section>}
     </div>
   );
 }

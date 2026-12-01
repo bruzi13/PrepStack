@@ -95,7 +95,22 @@ export class GradingService {
     const args = { kind, submission };
 
     let score: number, review: Json | null = null, extra: string | undefined;
-    if (args.kind === "quiz") {
+    const shortQuestions: Json[] = Array.isArray(test.short) ? test.short : [];
+    const shortAnswers: string[] = Array.isArray(args.submission.short) ? args.submission.short.map(answerText) : [];
+    // Short answers are graded in one call: one criterion per question, what a full answer holds as its rubric.
+    const gradeShort = () => shortAnswers.some(Boolean)
+      ? grade("short", { questions: shortQuestions.map((question) => ({ question: question.question, look_for: question.look_for })) }, { answers: shortQuestions.map((_, index) => shortAnswers[index] ?? "") })
+      : Promise.resolve(null);
+
+    if (shortQuestions.length) {
+      // Test format of 2026-12-01: multiple choice or the design canvas, plus short answers (shared/quizScoring.ts).
+      const isDesign = test.type === "architecture";
+      const [mainReview, shortReview] = await Promise.all([isDesign ? grade("architecture", test.architecture, { ...args.submission, short: undefined }) : null, gradeShort()]);
+      ({ score, extra } = combineQuizScore(test, isDesign
+        ? { design: mainReview ? Number(mainReview.score) : null, short: shortReview ? Number(shortReview.score) : null }
+        : { choice: quizPercent(test.quiz ?? [], args.submission.answers), short: shortReview ? Number(shortReview.score) : null }));
+      review = isDesign ? { ...mainReview, ...(shortReview ? { short: shortReview } : {}) } : shortReview;
+    } else if (args.kind === "quiz") {
       const shares = quizShares(test);
       const openAnswer = answerText(args.submission.open), exerciseAnswer = answerText(args.submission.exercise);
       // The two written parts are graded separately (each against its own rubric), at the same time.

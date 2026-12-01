@@ -55,9 +55,19 @@ export class DemoAiEngine implements AiEngine {
       if (!lesson) throw new Error("השיעור לא נמצא.");
       const submission = args.submission as Record<string, any>;
       let score: number, review: GradingReview | null = null, extra: string | undefined;
-      if (args.kind === "quiz") {
+      const test = lesson.content.test;
+      if (test.short?.length) {
+        // Test format of 2026-12-01 (shared/quizScoring.ts): multiple choice or the canvas, plus short answers.
+        const answers: string[] = Array.isArray(submission.short) ? submission.short : [];
+        const written = answers.filter((answer) => typeof answer === "string" && answer.trim()).length;
+        const shortScore = written ? Math.round((written / test.short.length) * this.sampleScore("practical", { answer: answers.join(" ") })) : null;
+        const isDesign = test.type === "architecture";
+        const design = isDesign ? this.sampleScore("architecture", submission) : null;
+        ({ score, extra } = combineQuizScore(test, isDesign ? { design, short: shortScore } : { choice: quizPercent(test.quiz ?? [], submission.answers), short: shortScore }));
+        const shortReview = shortScore !== null ? { ...sampleReview(shortScore), dimensions: test.short.map((question, index) => ({ name: `שאלה ${index + 1}`, score: answers[index]?.trim() ? 90 : 0, level: answers[index]?.trim() ? 3 : 0, comment: "בדמו הבודק לא אמיתי." })) } : null;
+        review = isDesign ? { ...sampleReview(design ?? 0), ...(shortReview ? { short: shortReview } : {}) } : shortReview;
+      } else if (args.kind === "quiz") {
         // Same weighting as the server (shared/quizScoring.ts); the written parts get a sample review.
-        const test = lesson.content.test;
         const written = (value: unknown) => (typeof value === "string" && value.trim() ? this.sampleScore("practical", { answer: value }) : null);
         const open = test.open_question ? written(submission.open) : null;
         const exercise = test.practical?.task ? written(submission.exercise) : null;

@@ -3,7 +3,7 @@
 // Human-readable version: content/LESSON-STANDARD.md. Bump LESSON_STANDARD_VERSION when the structure changes:
 // unfinished written lessons in an older version are replaced the next time they are opened.
 
-export const LESSON_STANDARD_VERSION = 3;
+export const LESSON_STANDARD_VERSION = 4;
 
 export type StandardSectionKey =
   | "goals" | "problem" | "what" | "misconception" | "why" | "how" | "use" | "example" | "pitfalls"

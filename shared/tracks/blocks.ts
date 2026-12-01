@@ -1,7 +1,8 @@
 // Small builders for authored lesson content, so lesson files read as content rather than as JSON.
 // The output has exactly the shape the AI engine produces (LessonContent), so the lesson screen and the grader
 // treat authored and generated lessons the same way.
-import type { LessonBlock, LessonContent, LessonTest, QuizQuestion, ScenarioStep } from "../../src/domain/records";
+import { spreadAnswers } from "../quizScoring";
+import type { LessonBlock, LessonContent, LessonTest, QuizQuestion, ScenarioStep, ShortQuestion } from "../../src/domain/records";
 import { GOAL_VERBS, LESSON_SECTIONS, LESSON_STANDARD_VERSION, sectionTitle, type StandardSectionKey } from "../lessonStandard";
 
 const EMPTY_BLOCK: Omit<LessonBlock, "type"> = { title: "", md: "", mermaid: "", question: "", options: [], answer: 0, explain: "", steps: [], cards: [] };
@@ -48,6 +49,9 @@ export const questions = (title: string, cards: { q: string; a: string }[]): Les
 
 export const mcq = (question: string, options: string[], answer: number, explain: string): QuizQuestion => ({ question, options, answer, explain });
 
+/** A short-answer question: what a full answer holds (for the grader), and a model answer (shown after the test). */
+export const short = (question: string, lookFor: string, model: string): ShortQuestion => ({ question, look_for: lookFor, model });
+
 const EMPTY_TEST: Omit<LessonTest, "type"> = {
   quiz: [], open_question: "", open_rubric: "",
   code: { title: "", statement: "", fn_name: "", starter_js: "", starter_py: "", reference_js: "", tests: [], hints: [] },
@@ -64,6 +68,17 @@ export interface Exercise { task: string; deliverable: string; rubric: string[] 
  */
 export const quizTest = (quiz: QuizQuestion[], openQuestion: string, openRubric: string, exercise?: Exercise): LessonTest =>
   ({ ...EMPTY_TEST, type: "quiz", quiz, open_question: openQuestion, open_rubric: openRubric, ...(exercise ? { practical: exercise } : {}) });
+
+/**
+ * The lesson test (format of 2026-12-01): 8 multiple-choice questions on scenarios, and 3 short answers of one to
+ * three sentences, one decision each. 50% / 50% (shared/quizScoring.ts).
+ */
+export const lessonTest = (quiz: QuizQuestion[], shortQuestions: ShortQuestion[]): LessonTest =>
+  ({ ...EMPTY_TEST, type: "quiz", quiz: spreadAnswers(quiz), short: shortQuestions });
+
+/** A design exercise: the system on the interactive canvas, then 3 short answers on its risky parts. 50% / 50%. */
+export const designTest = (architecture: LessonTest["architecture"], shortQuestions: ShortQuestion[]): LessonTest =>
+  ({ ...EMPTY_TEST, type: "architecture", architecture, short: shortQuestions });
 
 /** A written design or analysis, graded by the AI grader against the rubric. */
 export const writtenTest = (task: string, deliverable: string, rubric: string[]): LessonTest =>
@@ -193,5 +208,35 @@ export function checkStandardLesson(content: LessonContent): string[] {
     run += words(block);
     if (run > MAX_WORDS_WITHOUT_INTERACTION) { problems.push(`more than ${MAX_WORDS_WITHOUT_INTERACTION} words without an interaction, at "${block.title}"`); run = 0; }
   }
+  return problems;
+}
+
+/** The right option is not a giveaway: no more than this share of the questions may have it as the longest option. */
+const MAX_LONGEST_RIGHT_SHARE = 0.4;
+const MAX_SHORT_MODEL_WORDS = 70;
+
+/**
+ * The test format of 2026-12-01: a lesson test is 8 multiple-choice questions and 3 short answers; a design test is
+ * the canvas and 3 short answers. Returns what is missing, like checkStandardLesson.
+ */
+export function checkLessonTest(test: LessonTest): string[] {
+  const problems: string[] = [];
+  const shortQuestions = test.short ?? [];
+  if (shortQuestions.length !== 3) problems.push(`3 short questions (found ${shortQuestions.length})`);
+  for (const question of shortQuestions) {
+    if (!question.look_for.trim() || !question.model.trim()) problems.push(`what a full answer holds and a model answer: "${question.question.slice(0, 50)}"`);
+    if (question.model.split(/\s+/).length > MAX_SHORT_MODEL_WORDS) problems.push(`a model answer of 1-3 sentences: "${question.question.slice(0, 50)}"`);
+  }
+  if (test.type === "quiz") {
+    if (test.quiz.length !== 8) problems.push(`8 multiple-choice questions (found ${test.quiz.length})`);
+    // Strictly the longest: a tie gives nothing away.
+    const longestRight = test.quiz.filter((question) =>
+      question.options.every((option, index) => index === question.answer || option.length < question.options[question.answer].length)).length;
+    if (longestRight > test.quiz.length * MAX_LONGEST_RIGHT_SHARE) problems.push(`the right option is the longest in ${longestRight} of ${test.quiz.length} questions`);
+    if (test.open_question || test.practical.task) problems.push("no long open answer or exercise in a lesson test");
+  } else if (test.type === "architecture") {
+    if (test.architecture.rubric.length < 4) problems.push("at least 4 rubric dimensions for the canvas");
+    if (!test.architecture.prompt.trim()) problems.push("a system to design");
+  } else problems.push(`a lesson or design test (found ${test.type})`);
   return problems;
 }

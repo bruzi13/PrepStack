@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { askJson, CHAT_MODEL, research, S } from "./claude";
 import { AI_TRACK_SPINE, formatById, interviewById, TEST_FOR_KIND, testTypeFor, wantsCodingPractice, type TopicKind } from "../../../shared/catalog";
 import { FEEDBACK_STANDARD_PROMPT, LESSON_STANDARD_PROMPT } from "../../../shared/lessonStandard";
+import { spreadAnswers } from "../../../shared/quizScoring";
 
 /** Loosely typed JSON (profiles, model output); validated with zod where it is stored. */
 type LooseJson = Record<string, any>;
@@ -161,6 +162,7 @@ const LESSON_SCHEMA = S.obj({
     type: S.enm(["quiz", "code", "architecture", "practical"]),
     quiz: S.arr(QUIZ_QUESTION_SCHEMA),
     open_question: S.str(), open_rubric: S.str(),
+    short: S.arr(S.obj({ question: S.str(), look_for: S.str("what a full answer holds: the decision and its reason"), model: S.str("a strong answer in 1-3 sentences") })),
     code: S.obj({
       title: S.str(), statement: S.str("Markdown, with examples and constraints"), fn_name: S.str(),
       starter_js: S.str(), starter_py: S.str(), reference_js: S.str(),
@@ -176,7 +178,7 @@ const LESSON_SCHEMA = S.obj({
 });
 
 const TEST_GUIDE: Record<string, string> = {
-  quiz: `test.type = "quiz". Fill test.quiz with 5 multiple-choice questions that require applying the lesson to new situations (not recalling sentences from it), 4 options each. Fill test.open_question with one "explain to an interviewer" question and test.open_rubric with what a strong answer contains. Leave code, architecture and practical empty (empty strings and arrays).`,
+  quiz: `test.type = "quiz". Fill test.quiz with 8 multiple-choice questions on short scenarios that require applying the lesson (not recalling sentences from it), 4 options each. Make them genuinely hard to guess: every wrong option is a real misconception a learner could hold, all options are about the same length and style, no "always"/"never" giveaways, and the right option is not the longest one. Fill test.short with 3 short-answer questions, each asking for ONE decision and its reason in 1-3 sentences (e.g. "which would you choose here, and why?"), never a list of concepts. Leave open_question and open_rubric empty, and code, architecture and practical empty (empty strings and arrays).`,
   code: `test.type = "code". Fill test.code with a LeetCode-style problem that exercises exactly this topic:
 - The learner implements ONE function named fn_name (a lowerCamelCase name valid in both JavaScript and Python) that takes positional arguments and RETURNS a value.
 - tests: 8-10 cases including edge cases. args_json is a JSON array of the positional arguments; expected_json is the JSON return value. Results are compared by deep equality, so the expected output must be fully determined (if order could vary, require sorted output in the statement).
@@ -199,13 +201,13 @@ const BODY_SCHEMA = S.obj({
 });
 const TEST_PART_SCHEMAS = (((LESSON_SCHEMA.properties as Record<string, Json>).test as Json).properties) as Record<string, Json>;
 const TEST_SCHEMA: Record<string, Json> = {
-  quiz: S.obj({ quiz: TEST_PART_SCHEMAS.quiz, open_question: TEST_PART_SCHEMAS.open_question, open_rubric: TEST_PART_SCHEMAS.open_rubric }),
+  quiz: S.obj({ quiz: TEST_PART_SCHEMAS.quiz, short: TEST_PART_SCHEMAS.short }),
   code: S.obj({ code: TEST_PART_SCHEMAS.code }),
   architecture: S.obj({ architecture: TEST_PART_SCHEMAS.architecture }),
   practical: S.obj({ practical: TEST_PART_SCHEMAS.practical }),
 };
 const EMPTY_TEST = {
-  quiz: [], open_question: "", open_rubric: "",
+  quiz: [], open_question: "", open_rubric: "", short: [],
   code: { title: "", statement: "", fn_name: "", starter_js: "", starter_py: "", reference_js: "", tests: [], hints: [] },
   architecture: { prompt: "", requirements: [], constraints: [], rubric: [] },
   practical: { task: "", deliverable: "", rubric: [] },
@@ -262,6 +264,7 @@ ${about}
 
 ${TEST_GUIDE[testType].replace(/test\.type = "[a-z]+"\. /, "").replace(/\s*Leave [^.]*empty[^.]*\.\s*$/, "").replace(/test\./g, "")}`,
   });
+  if (Array.isArray(test.quiz)) test.quiz = spreadAnswers(test.quiz);
   return { ...EMPTY_TEST, ...test, type: testType } as LooseJson;
 }
 
@@ -312,6 +315,7 @@ export async function grade(input: LooseJson) {
   const kind = String(input.kind);
   const gradingGuide: Record<string, string> = {
     quiz: `Grade ONLY the open answer against the rubric (the multiple-choice part is scored separately). One dimension per idea in the rubric. An empty or off-topic answer is level 0 on every dimension.`,
+    short: `Short answers: each is one to three sentences answering one question about a decision. One dimension per question, in order, named after the question in a few words. Full credit (level 4) for the right decision with its reason, in plain words; brevity is expected, so never lower a level for not covering more than the question asked or for missing terms. An empty answer is level 0 for that question only. In "wrong", quote the answer and say what was missing or wrong in it; in "model_answer", one strong short answer per question.`,
     code: `The code was run against the tests; the results are given. Passing tests is 75% of the score (pass rate x 75). The other 25 points: complexity versus the best reasonable solution, readability, edge-case handling. Dimensions: נכונות, סיבוכיות, קריאות. For code, the score field is used as is; set each level to match its dimension.`,
     architecture: `Grade the design like a senior system-design interviewer. The submission is the canvas (components and the connections between them) plus the learner's notes. Use the rubric dimensions given in the test. Look for: unmet requirements, single points of failure, a data store that does not fit the access pattern, missing caching/queueing where the numbers demand it, components that are present but connected wrongly or serve no purpose, unjustified over-engineering. Say what is good as specifically as what is flawed. An almost empty canvas is level 0-1 on every dimension.`,
     practical: `Grade the written deliverable against the rubric criteria; one dimension per criterion. Judge the ideas; when the learner chose to include code, a query or a config, judge what it expresses, never its syntax.`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStandardLesson, standardLesson, text } from "../shared/tracks/blocks";
+import { checkLessonTest, checkStandardLesson, standardLesson, text } from "../shared/tracks/blocks";
 import { authoredTrackLessons } from "../shared/tracks/authored";
 import { LESSON_STANDARD_VERSION } from "../shared/lessonStandard";
 import { combineQuizScore, quizShares } from "../shared/quizScoring";
@@ -71,7 +71,7 @@ describe("tests examine only what was taught", () => {
   const rewritten = MODULE_ORDERS.flat().filter((key) => STANDARD_LESSONS.includes(key));
   it.each(rewritten)("%s's test uses no term from a later lesson", (key) => {
     const test = authoredTrackLessons("guardio")[key].test;
-    const text = JSON.stringify([test.quiz, test.open_question, test.open_rubric, test.practical]).toLowerCase();
+    const text = JSON.stringify([test.quiz, test.open_question, test.open_rubric, test.practical, test.short]).toLowerCase();
     const order = MODULE_ORDERS.find((keys) => keys.includes(key))!;
     const later = order.slice(order.indexOf(key) + 1);
     const leaks = later.flatMap((lesson) => (INTRODUCED_IN[lesson] ?? []).filter((term) => text.includes(term)).map((term) => `${term} (${lesson})`));
@@ -90,6 +90,23 @@ describe("tests examine only what was taught", () => {
     expect(scope.goals).toHaveLength(5);
     expect(scope.goals[0]).toMatch(/^להסביר/);
     expect(scope.takeaways).toEqual(RL_WHY.takeaways);
+  });
+});
+
+/** Lessons whose test is in the format of 2026-12-01 (8 multiple choice + 3 short, or the canvas + 3 short). */
+const NEW_TEST_FORMAT = ["hs-latency-capacity"];
+
+describe("the test format of 2026-12-01", () => {
+  it.each(NEW_TEST_FORMAT)("%s's test is short, and its multiple choice gives nothing away", (key) => {
+    const test = authoredTrackLessons("guardio")[key].test;
+    expect(checkLessonTest(test)).toEqual([]);
+    expect(quizShares(test)).toEqual({ choice: 0.5, short: 0.5 });
+    expect(new Set(test.quiz.map((question) => question.answer)).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("weighs a design test 50/50 between the canvas and the short answers", () => {
+    expect(quizShares({ type: "architecture", short: [{}, {}, {}] })).toEqual({ design: 0.5, short: 0.5 });
+    expect(combineQuizScore({ type: "architecture", short: [{}] }, { design: 80, short: null }).score).toBe(40);
   });
 });
 

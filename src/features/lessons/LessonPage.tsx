@@ -6,7 +6,7 @@ import { FORMATS, TEST_LABEL, type FormatId } from "@shared/catalog";
 import { useServices } from "@/app/AppContext";
 import type { TestKind } from "@/ai/AiEngine";
 import type { Lesson } from "@/domain/Lesson";
-import type { QuizQuestion, TestOutcome } from "@/domain/records";
+import type { GradingReview, QuizQuestion, ShortQuestion, TestOutcome } from "@/domain/records";
 import type { Topic } from "@/domain/Topic";
 import type { LessonRequest } from "@/services/StudyService";
 import { CodeLab } from "@/components/CodeLab";
@@ -34,6 +34,7 @@ export default function LessonPage() {
   const [nextTopic, setNextTopic] = useState<Topic | null>(null);
   const [isReview, setIsReview] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState<number[] | null>(null);
+  const [shortAnswers, setShortAnswers] = useState<string[] | null>(null);
   const lessonStartedAt = useRef(Date.now());
 
   function beginLearning(ready: Lesson) {
@@ -130,9 +131,9 @@ export default function LessonPage() {
         {stage === "grading" && <Loading label="בודק…" />}
         <div style={{ display: stage === "grading" ? "none" : undefined }}>
           <button className="link" onClick={() => setStage("learning")}>→ לשיעור</button>
-          {test.type === "quiz" && <QuizTest test={test} onSubmit={(answers, openAnswer, exercise) => { setQuizAnswers(answers); void submitTest("quiz", { answers, open: openAnswer, exercise }); }} />}
+          {test.type === "quiz" && <QuizTest test={test} onSubmit={(answers, openAnswer, exercise, short) => { setQuizAnswers(answers); setShortAnswers(short); void submitTest("quiz", { answers, open: openAnswer, exercise, short }); }} />}
           {test.type === "code" && <CodeLab test={test.code} busy={false} onSubmit={(submission) => submitTest("code", { ...submission })} />}
-          {test.type === "architecture" && <ArchitectureTestView test={test.architecture} onSubmit={(canvas) => submitTest("architecture", { ...canvas })} />}
+          {test.type === "architecture" && <ArchitectureTestView test={test.architecture} shortQuestions={test.short} onSubmit={(canvas, short) => { setShortAnswers(short); void submitTest("architecture", { ...canvas, short }); }} />}
           {test.type === "practical" && <PracticalTestView test={test.practical} onSubmit={(answer) => submitTest("practical", { answer })} />}
         </div>
       </>}
@@ -143,6 +144,7 @@ export default function LessonPage() {
           <p className="muted">שליטה: {Math.round(topic.mastery)}{topic.nextReviewDate ? ` · חזרה הבאה ${topic.nextReviewDate}` : ""}</p>
         </div>
         {test.type === "quiz" && quizAnswers && <QuizReview quiz={test.quiz} answers={quizAnswers} />}
+        {test.short?.length && shortAnswers ? <ShortAnswersReview questions={test.short} answers={shortAnswers} review={test.type === "architecture" ? outcome.review?.short : outcome.review} /> : null}
         <LessonFeedbackForm lesson={lesson} />
         <div className="row">
           {nextTopic && <Link className="btn primary" to={`/lesson/${nextTopic.id}`}>לשיעור הבא: {nextTopic.title}</Link>}
@@ -150,6 +152,26 @@ export default function LessonPage() {
         </div>
       </>}
     </div>
+  );
+}
+
+/** Each short answer after the test: what you wrote, the grader's level, and a model answer to compare with. */
+function ShortAnswersReview({ questions, answers, review }: { questions: ShortQuestion[]; answers: string[]; review?: GradingReview | null }) {
+  return (
+    <details className="card quiz-review" open>
+      <summary><b>השאלות הקצרות</b></summary>
+      {questions.map((question, index) => {
+        const dimension = review?.dimensions?.[index];
+        return (
+          <div className="q" key={index}>
+            <p><b>{index + 1}. {question.question}</b>{dimension?.level !== undefined && <span className="pill">רמה {dimension.level}/4</span>}</p>
+            <p className="muted">ענית: {answers[index]?.trim() || "לא ענית"}</p>
+            {dimension?.comment && <p>{dimension.comment}</p>}
+            <p>תשובה לדוגמה: {question.model}</p>
+          </div>
+        );
+      })}
+    </details>
   );
 }
 

@@ -474,3 +474,4 @@ td.num { text-align: end; }
 .attempt .row { align-items: center; gap: 8px; }
 .attempt-score { font-size: 1.4rem; }
 .pill.warn { background: color-mix(in srgb, #f5a524 18%, transparent); }
+.short-q { display: grid; gap: 6px; margin-bottom: 14px; }
